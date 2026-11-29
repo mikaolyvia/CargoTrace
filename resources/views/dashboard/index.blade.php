@@ -480,11 +480,16 @@
             <tbody class="divide-y divide-slate-100">
                 @forelse($metrics['shipments'] as $shipment)
                     <tr class="hover:bg-slate-50/80 transition">
-                        <!-- Tracking & Container -->
+                        <!-- Tracking & Container & Shipper -->
                         <td class="px-6 py-4">
                             <div class="font-black text-slate-900 font-mono text-sm">{{ $shipment->tracking_number }}</div>
                             <div class="text-[11px] text-blue-600 font-semibold font-mono mt-0.5 flex items-center gap-1">
                                 <span>📦</span> {{ $shipment->container_number ?? 'ISO CONTAINER' }}
+                            </div>
+                            <div class="text-[10px] text-slate-500 font-medium mt-1 flex items-center gap-1">
+                                <span>🏢</span> <span class="truncate max-w-[140px]">{{ $shipment->customer->name ?? 'Shipper' }}</span>
+                                <span class="text-slate-300">•</span>
+                                <a href="tel:{{ $shipment->customer->phone ?? '' }}" class="text-blue-600 hover:underline font-mono font-bold">{{ $shipment->customer->phone ?? '+62 811-9876-5432' }}</a>
                             </div>
                         </td>
 
@@ -494,8 +499,12 @@
                                 <span class="text-cyan-600">🚢</span>
                                 <span>{{ $shipment->vessel->name ?? 'Ocean Vessel' }}</span>
                             </div>
-                            <div class="text-[11px] text-slate-500 mt-0.5">
-                                {{ $shipment->carrier->name ?? 'Carrier Line' }} ({{ $shipment->carrier->code ?? 'MSK' }})
+                            <div class="text-[11px] text-slate-600 mt-0.5">
+                                <span>{{ $shipment->carrier->name ?? 'Carrier Line' }} ({{ $shipment->carrier->code ?? 'MSK' }})</span>
+                            </div>
+                            <div class="text-[10px] text-emerald-700 font-mono font-semibold mt-0.5 flex items-center gap-1">
+                                <span>📞</span> <span>Hotline:</span>
+                                <a href="tel:{{ $shipment->carrier->contact_phone ?? '' }}" class="hover:underline font-bold">{{ $shipment->carrier->contact_phone ?? '+45 3363 3363' }}</a>
                             </div>
                         </td>
 

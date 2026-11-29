@@ -379,7 +379,7 @@
                                     <span id="check-satellite_hybrid" class="text-cyan-400 font-bold">✓</span>
                                 </button>
                                 <button type="button" onclick="selectBasemap('voyager')" class="w-full px-3 py-2 rounded-xl text-left text-slate-300 hover:text-white hover:bg-slate-800 flex items-center justify-between font-bold cursor-pointer transition">
-                                    <span class="flex items-center gap-2"><span>🗺️</span> <span>Peta Geografis (Voyager)</span></span>
+                                    <span class="flex items-center gap-2"><span>🗺️</span> <span>Peta Geografis (Street & Topo)</span></span>
                                     <span id="check-voyager" class="text-cyan-400 font-bold hidden">✓</span>
                                 </button>
                                 <button type="button" onclick="selectBasemap('dark')" class="w-full px-3 py-2 rounded-xl text-left text-slate-300 hover:text-white hover:bg-slate-800 flex items-center justify-between font-bold cursor-pointer transition">
@@ -732,6 +732,42 @@
                             </div>
                         </div>
 
+                        <!-- Shipping Parties Contact Card (No. Telepon Pihak Pengiriman) -->
+                        <div class="p-2.5 rounded-2xl bg-slate-900 text-white text-xs space-y-2 border border-slate-800 shadow-xs">
+                            <div class="flex items-center justify-between font-bold text-cyan-400 text-[11px] pb-1 border-b border-slate-800">
+                                <span class="flex items-center gap-1.5">📞 <span>Kontak Pihak Pengiriman</span></span>
+                                <span class="text-[9px] px-1.5 py-0.2 rounded-full bg-cyan-950 text-cyan-300 border border-cyan-800 font-bold">Terverifikasi</span>
+                            </div>
+                            <div class="space-y-1.5 text-[10px]">
+                                <!-- Shipper / Customer -->
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="truncate">
+                                        <div class="text-[9px] text-slate-400">Pengirim (Shipper):</div>
+                                        <div id="panel-contact-customer-name" class="font-bold text-slate-200 truncate">{{ $selectedShipment->customer?->name ?? 'Customer' }}</div>
+                                    </div>
+                                    <a id="panel-contact-customer-phone"
+                                       href="tel:{{ $selectedShipment->customer?->phone ?? '+62 811-9876-5432' }}"
+                                       class="px-2 py-0.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-mono font-bold text-[9px] shrink-0 flex items-center gap-1 transition">
+                                        <span>📱</span>
+                                        <span id="panel-contact-customer-phone-text">{{ $selectedShipment->customer?->phone ?? '+62 811-9876-5432' }}</span>
+                                    </a>
+                                </div>
+                                <!-- Carrier / Shipping Line -->
+                                <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-800/70">
+                                    <div class="truncate">
+                                        <div class="text-[9px] text-slate-400">Carrier (Ekspedisi):</div>
+                                        <div id="panel-contact-carrier-name" class="font-bold text-slate-200 truncate">{{ $selectedShipment->carrier?->name ?? 'Carrier' }}</div>
+                                    </div>
+                                    <a id="panel-contact-carrier-phone"
+                                       href="tel:{{ $selectedShipment->carrier?->contact_phone ?? '+45 3363 3363' }}"
+                                       class="px-2 py-0.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-mono font-bold text-[9px] shrink-0 flex items-center gap-1 transition">
+                                        <span>☎️</span>
+                                        <span id="panel-contact-carrier-phone-text">{{ $selectedShipment->carrier?->contact_phone ?? '+45 3363 3363' }}</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
                         <!-- Clean Information Box -->
                         <div id="panel-clean-info-box" class="p-2.5 rounded-2xl bg-blue-50/80 border border-blue-200/80 text-blue-900 text-xs flex items-start gap-2">
                             <span class="text-blue-600 text-sm leading-none shrink-0">ℹ️</span>
@@ -760,13 +796,19 @@
                                     <span class="text-slate-400">Nomor Kontainer:</span>
                                     <span id="panel-cargo-full-container" class="font-mono font-bold text-slate-800">{{ $selectedShipment->container_number ?? '-' }}</span>
                                 </div>
-                                <div class="flex justify-between">
+                                <div class="flex justify-between items-center">
                                     <span class="text-slate-400">Pengirim / Klien:</span>
-                                    <span id="panel-cargo-customer" class="font-semibold text-slate-800">{{ $selectedShipment->customer?->name ?? 'Pelanggan' }}</span>
+                                    <div class="text-right">
+                                        <div id="panel-cargo-customer" class="font-semibold text-slate-800">{{ $selectedShipment->customer?->name ?? 'Pelanggan' }}</div>
+                                        <div id="panel-cargo-customer-phone" class="text-[10px] text-blue-600 font-mono font-bold">Tel: {{ $selectedShipment->customer?->phone ?? '+62 811-9876-5432' }}</div>
+                                    </div>
                                 </div>
-                                <div class="flex justify-between">
+                                <div class="flex justify-between items-center">
                                     <span class="text-slate-400">Carrier / Maskapai:</span>
-                                    <span id="panel-cargo-carrier" class="font-semibold text-slate-800">{{ $selectedShipment->carrier?->name ?? 'Carrier' }}</span>
+                                    <div class="text-right">
+                                        <div id="panel-cargo-carrier" class="font-semibold text-slate-800">{{ $selectedShipment->carrier?->name ?? 'Carrier' }}</div>
+                                        <div id="panel-cargo-carrier-phone" class="text-[10px] text-emerald-600 font-mono font-bold">Hotline: {{ $selectedShipment->carrier?->contact_phone ?? '+45 3363 3363' }}</div>
+                                    </div>
                                 </div>
                                 <div class="flex justify-between">
                                     <span class="text-slate-400">Total Berat Kotor:</span>
@@ -1090,17 +1132,22 @@ document.addEventListener('DOMContentLoaded', function () {
     });
     basemapLayers['satellite_hybrid'] = L.layerGroup([esriSatelliteBase, esriBoundariesLabels, esriOceanLabels]);
 
-    // B. CARTO Voyager: Crisp Street & Geographical Basemap with Islands, Countries, Cities
-    basemapLayers['voyager'] = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+    // B. Esri World Street / Topographic: Crisp Geographic Basemap with Islands, Countries, Cities (No API Key Required)
+    basemapLayers['voyager'] = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
         ...tileOptions,
-        attribution: '&copy; CARTO Voyager &bull; OpenStreetMap contributors'
+        attribution: 'Esri World Street Map &bull; Esri, DeLorme, HERE, TomTom'
     });
 
-    // C. CARTO Dark Matter: High-contrast Dark Maritime Radar with Full Labels
-    basemapLayers['dark'] = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    // C. Esri Dark Canvas: High-contrast Dark Maritime Radar with Full Country & Ocean Labels (No API Key Required)
+    const esriDarkBase = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
         ...tileOptions,
-        attribution: '&copy; CARTO Dark Matter &bull; OpenStreetMap contributors'
+        attribution: 'Esri Dark Canvas &bull; Esri, HERE, Garmin, MapmyIndia'
     });
+    const esriDarkLabels = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
+        ...tileOptions,
+        attribution: 'Esri Dark Reference &bull; Boundaries & Places'
+    });
+    basemapLayers['dark'] = L.layerGroup([esriDarkBase, esriDarkLabels]);
 
     // D. OpenStreetMap Standard
     basemapLayers['osm'] = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -1516,8 +1563,28 @@ document.addEventListener('DOMContentLoaded', function () {
         if (fCont) fCont.textContent = s.container_number || '-';
         const fCust = document.getElementById('panel-cargo-customer');
         if (fCust) fCust.textContent = s.customer_name || 'Pelanggan';
+        const fCustPhone = document.getElementById('panel-cargo-customer-phone');
+        if (fCustPhone) fCustPhone.textContent = `Tel: ${s.customer_phone || '-'}`;
+
         const fCarr = document.getElementById('panel-cargo-carrier');
         if (fCarr) fCarr.textContent = s.carrier_name || 'Carrier';
+        const fCarrPhone = document.getElementById('panel-cargo-carrier-phone');
+        if (fCarrPhone) fCarrPhone.textContent = `Hotline: ${s.carrier_phone || '-'}`;
+
+        // Top Contact Card updates
+        const cCustName = document.getElementById('panel-contact-customer-name');
+        if (cCustName) cCustName.textContent = s.customer_name || 'Customer';
+        const cCustPhone = document.getElementById('panel-contact-customer-phone');
+        const cCustPhoneText = document.getElementById('panel-contact-customer-phone-text');
+        if (cCustPhone) cCustPhone.href = `tel:${s.customer_phone || ''}`;
+        if (cCustPhoneText) cCustPhoneText.textContent = s.customer_phone || '-';
+
+        const cCarrName = document.getElementById('panel-contact-carrier-name');
+        if (cCarrName) cCarrName.textContent = s.carrier_name || 'Carrier';
+        const cCarrPhone = document.getElementById('panel-contact-carrier-phone');
+        const cCarrPhoneText = document.getElementById('panel-contact-carrier-phone-text');
+        if (cCarrPhone) cCarrPhone.href = `tel:${s.carrier_phone || ''}`;
+        if (cCarrPhoneText) cCarrPhoneText.textContent = s.carrier_phone || '-';
         const fWt = document.getElementById('panel-cargo-weight');
         if (fWt) fWt.textContent = `${Number(s.total_weight_kg).toLocaleString('id-ID')} kg`;
         const fVol = document.getElementById('panel-cargo-volume');
@@ -1682,26 +1749,119 @@ document.addEventListener('DOMContentLoaded', function () {
             allRoutesPolylines = [];
         }
 
-        let allPoints = [];
-        rawActiveShipments.forEach(s => {
-            if (s.route_coordinates && s.route_coordinates.length > 1) {
-                const latLngs = s.route_coordinates.map(pt => [pt.lat, pt.lng]);
-                latLngs.forEach(p => allPoints.push(p));
+        // Distinct nautical color palette for each operating shipping line
+        const routePalette = [
+            '#06b6d4', // Cyan
+            '#3b82f6', // Royal Blue
+            '#10b981', // Emerald
+            '#f59e0b', // Amber
+            '#a855f7', // Purple
+            '#ec4899', // Pink
+            '#f97316', // Orange
+            '#14b8a6', // Teal
+            '#6366f1'  // Indigo
+        ];
 
-                const poly = L.polyline(latLngs, {
-                    color: '#06b6d4',
-                    weight: 2.5,
-                    opacity: 0.65,
-                    dashArray: '5, 5'
+        let allPoints = [];
+        rawActiveShipments.forEach((s, idx) => {
+            if (!s.route_coordinates || s.route_coordinates.length < 2) return;
+
+            const color = routePalette[idx % routePalette.length];
+            const latLngs = s.route_coordinates.map(pt => [pt.lat, pt.lng]);
+            latLngs.forEach(p => allPoints.push(p));
+
+            // Ambient glow line underlay
+            const glowPoly = L.polyline(latLngs, {
+                color: color,
+                weight: 6,
+                opacity: 0.35,
+                lineCap: 'round',
+                lineJoin: 'round'
+            }).addTo(map);
+            glowPoly.on('click', () => selectShipment(s.id));
+            allRoutesPolylines.push(glowPoly);
+
+            // Main dashed nautical route polyline
+            const mainPoly = L.polyline(latLngs, {
+                color: color,
+                weight: 3.5,
+                opacity: 0.9,
+                dashArray: '8, 6',
+                lineCap: 'round'
+            }).addTo(map);
+
+            const isDelayed = s.eta && s.eta.is_delayed;
+            const delayBadge = isDelayed
+                ? `<span style="font-size:9px;font-weight:800;padding:2px 7px;border-radius:12px;background:#fef2f2;color:#dc2626;border:1px solid #fecaca;">TERLAMBAT (+${s.eta.delay_hours}h)</span>`
+                : `<span style="font-size:9px;font-weight:800;padding:2px 7px;border-radius:12px;background:#f0fdf4;color:#16a34a;border:1px solid #bbf7d0;">ON SCHEDULE</span>`;
+
+            mainPoly.bindPopup(`
+                <div style="font-size:12px;font-family:inherit;min-width:240px;padding:3px;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;border-bottom:1.5px solid #e2e8f0;padding-bottom:5px;margin-bottom:6px;">
+                        <span style="font-weight:900;color:${color};font-size:13px;">🚢 ${s.vessel ? s.vessel.name : 'Ocean Vessel'}</span>
+                        ${delayBadge}
+                    </div>
+                    <div style="font-size:11px;color:#1e293b;margin-bottom:3px;">
+                        <b>Pelayaran / Carrier:</b> ${s.carrier_name}<br>
+                        <span style="color:#0284c7;font-weight:bold;font-size:10px;">📞 Tel: <a href="tel:${s.carrier_phone || ''}" style="text-decoration:underline;">${s.carrier_phone || '-'}</a></span>
+                    </div>
+                    <div style="font-size:11px;color:#1e293b;margin-bottom:3px;">
+                        <b>Pemilik Kargo (Shipper):</b> ${s.customer_name}<br>
+                        <span style="color:#0284c7;font-weight:bold;font-size:10px;">📱 Tel: <a href="tel:${s.customer_phone || ''}" style="text-decoration:underline;">${s.customer_phone || '-'}</a></span>
+                    </div>
+                    <div style="font-size:11px;color:#475569;margin-bottom:3px;">
+                        <b>Resi:</b> <span style="font-family:monospace;font-weight:bold;color:#0f172a;">${s.tracking_number}</span> • ${s.container_number || '-'}
+                    </div>
+                    <div style="font-size:11px;color:#0f172a;margin-top:6px;padding-top:4px;border-top:1px dashed #cbd5e1;">
+                        <b>Rute:</b> ${s.origin.name} (${s.origin.code}) &rarr; ${s.destination.name} (${s.destination.code})
+                    </div>
+                    <div style="display:flex;justify-content:space-between;font-size:10px;color:#64748b;margin-top:4px;">
+                        <span>Kecepatan: <b>${s.vessel ? s.vessel.speed_knots : '18.5'} knot</b></span>
+                        <span>ETA: <b>${s.eta ? s.eta.current_eta_formatted : '-'}</b></span>
+                    </div>
+                    <button onclick="selectShipment(${s.id})" style="margin-top:8px;width:100%;padding:5px 10px;background:${color};color:#fff;border:none;border-radius:10px;font-size:11px;font-weight:800;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,0.2);">
+                        Fokus Rute Kapal Ini &rarr;
+                    </button>
+                </div>
+            `);
+            mainPoly.on('click', () => selectShipment(s.id));
+            allRoutesPolylines.push(mainPoly);
+
+            // Add route checkpoint passage waypoints along each operating route
+            s.route_coordinates.forEach((pt, pIdx) => {
+                if (pIdx === 0 || pIdx === s.route_coordinates.length - 1) return;
+                if (!pt.name) return;
+
+                const wpMarker = L.circleMarker([pt.lat, pt.lng], {
+                    radius: 4,
+                    fillColor: color,
+                    color: '#ffffff',
+                    weight: 1.5,
+                    opacity: 1,
+                    fillOpacity: 0.95
                 }).addTo(map);
-                poly.on('click', () => selectShipment(s.id));
-                allRoutesPolylines.push(poly);
+
+                wpMarker.bindTooltip(`<div style="font-size:10px;font-weight:bold;">📍 ${pt.name}</div>`, {
+                    direction: 'top',
+                    offset: [0, -4]
+                });
+                wpMarker.on('click', () => selectShipment(s.id));
+                allRoutesPolylines.push(wpMarker);
+            });
+        });
+
+        // Open tooltips on vessel markers so ship names are seen globally
+        Object.keys(allVesselMarkers).forEach(id => {
+            const m = allVesselMarkers[id];
+            const item = rawActiveShipments.find(x => x.id === parseInt(id));
+            if (item && item.vessel) {
+                m.openTooltip();
             }
         });
 
         if (allPoints.length > 0) {
             const bounds = L.latLngBounds(allPoints);
-            map.fitBounds(bounds, { padding: [50, 50], maxZoom: 5 });
+            map.fitBounds(bounds, { padding: [50, 50], maxZoom: 4 });
         } else {
             window.resetGlobalView();
         }
