@@ -29,6 +29,27 @@
         </p>
     </div>
 
+    <!-- Alert Notifications -->
+    @if(session('success'))
+        <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center justify-between shadow-xs">
+            <div class="flex items-center gap-2">
+                <span class="text-emerald-600 font-black text-sm">✓</span>
+                <span>{{ session('success') }}</span>
+            </div>
+            <button type="button" onclick="this.parentElement.remove()" class="text-emerald-500 hover:text-emerald-700 font-bold px-2 text-base">&times;</button>
+        </div>
+    @endif
+
+    @if(session('error'))
+        <div class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold flex items-center justify-between shadow-xs">
+            <div class="flex items-center gap-2">
+                <span class="text-rose-600 font-black text-sm">⚠️</span>
+                <span>{{ session('error') }}</span>
+            </div>
+            <button type="button" onclick="this.parentElement.remove()" class="text-rose-500 hover:text-rose-700 font-bold px-2 text-base">&times;</button>
+        </div>
+    @endif
+
     <!-- Quick Action / Status Badges -->
     <div class="flex items-center gap-2.5">
         <a href="#maritime-glossary"
@@ -320,8 +341,17 @@
                 <p class="text-xs text-slate-500 mt-0.5">Filter berdasarkan nomor resi, status pelayaran, carrier, pelabuhan rute, dan keterlambatan</p>
             </div>
             <div class="flex items-center gap-2">
+                @if(Auth::check() && (Auth::user()->isAdmin() || Auth::user()->isOperator()))
+                    <button type="button" onclick="document.getElementById('createShipmentModal').classList.remove('hidden')"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white font-bold text-xs shadow-md shadow-blue-500/20 transition cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                        </svg>
+                        <span>+ Daftarkan Kargo Baru</span>
+                    </button>
+                @endif
                 <a href="{{ route('tracking.map') }}" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition">
-                    <span>Telusuri di Peta Interaktif</span> &rarr;
+                    <span>Telusuri di Peta</span> &rarr;
                 </a>
             </div>
         </div>
@@ -541,11 +571,30 @@
 
                         <!-- Action -->
                         <td class="px-6 py-4 text-right">
-                            <a href="{{ route('tracking.map') }}?code={{ $shipment->tracking_number }}"
-                               class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white font-bold text-xs transition cursor-pointer">
-                                <span>Track Map</span>
-                                <span>&rarr;</span>
-                            </a>
+                            <div class="flex items-center justify-end gap-1.5">
+                                <a href="{{ route('tracking.map') }}?code={{ $shipment->tracking_number }}"
+                                   class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white font-bold text-xs transition cursor-pointer">
+                                    <span>Track</span>
+                                    <span>&rarr;</span>
+                                </a>
+
+                                @if(Auth::check() && Auth::user()->isAdmin())
+                                    <form method="POST" action="{{ route('shipments.destroy', $shipment->id) }}"
+                                          onsubmit="return confirm('Apakah Anda yakin ingin menghapus (Soft Delete) pengiriman {{ $shipment->tracking_number }}? Aksi ini akan dicatat ke Jejak Audit.');"
+                                          class="inline-block">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit"
+                                                title="Hapus Pengiriman Kargo (Admin Only)"
+                                                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white font-bold text-xs transition cursor-pointer border border-rose-200 hover:border-transparent">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                            </svg>
+                                            <span>Hapus</span>
+                                        </button>
+                                    </form>
+                                @endif
+                            </div>
                         </td>
                     </tr>
                 @empty
@@ -749,6 +798,143 @@
         </div>
     </div>
 </div>
+
+@if(Auth::check() && (Auth::user()->isAdmin() || Auth::user()->isOperator()))
+<!-- Modal Tambah Kargo Baru (Operator & Administrator) -->
+<div id="createShipmentModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-2xl w-full p-6 sm:p-8 space-y-6 animate-in fade-in zoom-in duration-200 my-8">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-lg">
+                    🚢
+                </div>
+                <div>
+                    <h3 class="text-base font-extrabold text-slate-900 tracking-tight">Pendaftaran Pengiriman Kargo Baru</h3>
+                    <p class="text-xs text-slate-500">Daftarkan kargo kontainer baru ke dalam alur siklus hidup sistem logistik</p>
+                </div>
+            </div>
+            <button type="button" onclick="document.getElementById('createShipmentModal').classList.add('hidden')"
+                    class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-700 flex items-center justify-center font-bold text-lg transition">
+                &times;
+            </button>
+        </div>
+
+        <form method="POST" action="{{ route('shipments.store') }}" class="space-y-4 text-xs">
+            @csrf
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Customer -->
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Pemilik Kargo (Customer) <span class="text-rose-500">*</span></label>
+                    <select name="customer_id" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                        <option value="">-- Pilih Customer --</option>
+                        @foreach($customers as $c)
+                            <option value="{{ $c->id }}">{{ $c->name }} ({{ $c->email }})</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <!-- Carrier -->
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Shipping Line (Carrier) <span class="text-rose-500">*</span></label>
+                    <select name="carrier_id" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                        <option value="">-- Pilih Carrier --</option>
+                        @foreach($carriers as $cr)
+                            <option value="{{ $cr->id }}">{{ $cr->name }} ({{ $cr->code }})</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <!-- Origin Port -->
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Pelabuhan Asal (Origin) <span class="text-rose-500">*</span></label>
+                    <select name="origin_id" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                        <option value="">-- Pilih Pelabuhan Asal --</option>
+                        @foreach($locations as $loc)
+                            <option value="{{ $loc->id }}">{{ $loc->name }} [{{ $loc->code }}] - {{ $loc->country }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <!-- Destination Port -->
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Pelabuhan Tujuan (Destination) <span class="text-rose-500">*</span></label>
+                    <select name="destination_id" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                        <option value="">-- Pilih Pelabuhan Tujuan --</option>
+                        @foreach($locations as $loc)
+                            <option value="{{ $loc->id }}">{{ $loc->name }} [{{ $loc->code }}] - {{ $loc->country }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <!-- Cargo Type -->
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Jenis Kargo <span class="text-rose-500">*</span></label>
+                    <select name="cargo_type" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                        <option value="GENERAL">GENERAL (Barang Umum / Standar)</option>
+                        <option value="REEFER">REEFER (Kontainer Berpendingin)</option>
+                        <option value="HAZMAT">HAZMAT (Bahan Kimia / Berbahaya)</option>
+                        <option value="FRAGILE">FRAGILE (Barang Pecah Belah)</option>
+                        <option value="OVERSIZED">OVERSIZED (Alat Berat / Dimensi Khusus)</option>
+                    </select>
+                </div>
+
+                <!-- Item Description -->
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Deskripsi Barang Kargo <span class="text-rose-500">*</span></label>
+                    <input type="text" name="item_name" required placeholder="Contoh: Mesin Industri CNC & Suku Cadang"
+                           class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                </div>
+
+                <!-- Quantity & Weight -->
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Jumlah Kontainer / Paket <span class="text-rose-500">*</span></label>
+                    <input type="number" name="quantity" required min="1" value="1"
+                           class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Total Berat Kargo (Kg) <span class="text-rose-500">*</span></label>
+                    <input type="number" step="0.01" name="weight_kg" required min="1" value="5000"
+                           class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                </div>
+
+                <!-- Declared Value (USD) -->
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Nilai Pabean Kargo (USD) <span class="text-rose-500">*</span></label>
+                    <input type="number" step="0.01" name="declared_value" required min="0" value="45000"
+                           class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                </div>
+
+                <!-- Expected Departure -->
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Jadwal Keberangkatan (ETD) <span class="text-rose-500">*</span></label>
+                    <input type="datetime-local" name="expected_departure" required value="{{ now()->format('Y-m-d\TH:i') }}"
+                           class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                </div>
+
+                <!-- Expected Arrival -->
+                <div class="sm:col-span-2">
+                    <label class="block font-bold text-slate-700 mb-1">Jadwal Tiba Rencana (ETA) <span class="text-rose-500">*</span></label>
+                    <input type="datetime-local" name="expected_arrival" required value="{{ now()->addDays(7)->format('Y-m-d\TH:i') }}"
+                           class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                </div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+                <button type="button" onclick="document.getElementById('createShipmentModal').classList.add('hidden')"
+                        class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition">
+                    Batal
+                </button>
+                <button type="submit"
+                        class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold shadow-md shadow-blue-500/20 transition">
+                    + Simpan & Daftarkan Kargo
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+@endif
 
 <!-- Chart.js Initialization Script -->
 <script>

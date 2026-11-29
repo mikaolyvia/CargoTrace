@@ -4,6 +4,7 @@ use App\Http\Controllers\Web\AuditLogWebController;
 use App\Http\Controllers\Web\AuthWebController;
 use App\Http\Controllers\Web\DashboardWebController;
 use App\Http\Controllers\Web\NotificationWebController;
+use App\Http\Controllers\Web\ShipmentWebController;
 use App\Http\Controllers\Web\TrackingWebController;
 use Illuminate\Support\Facades\Route;
 
@@ -24,6 +25,14 @@ Route::get('/audit-logs', [AuditLogWebController::class, 'index'])->name('audit.
 // Core Web Views
 Route::get('/', [DashboardWebController::class, 'index'])->name('home');
 Route::get('/dashboard', [DashboardWebController::class, 'index'])->name('dashboard');
+
+// Shipment Web CRUD Operations (Create for Operator/Admin, Delete for Admin Only)
+Route::post('/shipments', [ShipmentWebController::class, 'store'])
+    ->middleware(['auth', 'role:ADMIN,OPERATOR'])
+    ->name('shipments.store');
+Route::delete('/shipments/{shipment}', [ShipmentWebController::class, 'destroy'])
+    ->middleware(['auth', 'role:ADMIN'])
+    ->name('shipments.destroy');
 
 Route::get('/tracking-map', [TrackingWebController::class, 'index'])->name('tracking.map');
 Route::get('/tracking-map/export', [TrackingWebController::class, 'export'])->name('tracking.export');
