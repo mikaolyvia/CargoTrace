@@ -5,7 +5,7 @@
 
 [![Laravel Version](https://img.shields.io/badge/Laravel-12.x-red.svg)](https://laravel.com)
 [![PHP Version](https://img.shields.io/badge/PHP-8.2+-blue.svg)](https://php.net)
-[![Automated Tests](https://img.shields.io/badge/Tests-143%20Passed-brightgreen.svg)]()
+[![Automated Tests](https://img.shields.io/badge/Tests-148%20Passed-brightgreen.svg)]()
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Postman](https://img.shields.io/badge/Postman-v2.1%20Collection-orange.svg)](CargoTrace.postman_collection.json)
 
@@ -130,7 +130,7 @@ Once running, access the application in your browser at `http://127.0.0.1:8000`.
 
 ## 6. Automated Testing & Verification
 
-CargoTrace includes a comprehensive automated test suite of **143 Unit and Feature tests (634 assertions)** covering happy paths, boundary conditions, state transition failures, and anti-IDOR authorization checks.
+CargoTrace includes a comprehensive automated test suite of **148 Unit and Feature tests (654 assertions)** covering happy paths, boundary conditions, state transition failures, and anti-IDOR authorization checks.
 
 ```bash
 # Execute entire test suite

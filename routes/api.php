@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\LocationController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\ShipmentController;
 use App\Http\Controllers\Api\TrackingController;
+use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\VesselController;
 use App\Http\Controllers\Api\VesselIntegrationController;
 use Illuminate\Support\Facades\Route;
@@ -32,6 +33,11 @@ Route::middleware('auth:sanctum')->group(function () {
     // Auth Session
     Route::post('/logout', [AuthController::class, 'logout'])->name('api.logout');
     Route::get('/user', [AuthController::class, 'user'])->name('api.user');
+
+    // User Management (Admin only)
+    Route::apiResource('users', UserController::class)
+        ->middleware('role:ADMIN')
+        ->names('api.users');
 
     // Master Data (Read-only for customer, manageable by Admin/Operator)
     Route::get('/carriers', [CarrierController::class, 'index'])->name('api.carriers.index');
