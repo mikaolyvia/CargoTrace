@@ -10,31 +10,31 @@
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
 
-/* CARGORA Dark Maritime Theme Presets */
+/* CargoTrace Unified Maritime Slate Theme (Balanced Contrast & Pleasant to the Eye) */
 html, body {
-    background-color: #070e1b !important;
+    background-color: #0b1326 !important;
     color: #f1f5f9 !important;
 }
 
 .cargora-dark-bg {
-    background-color: #070e1b !important;
+    background-color: #0b1326 !important;
 }
 
 .cargora-sidebar-bg {
-    background-color: #050914 !important;
+    background-color: #0f192e !important;
 }
 
 .cargora-header-bg {
-    background-color: #0a1120 !important;
+    background-color: #121e36 !important;
 }
 
 .cargora-card-bg {
-    background-color: #0c1629 !important;
-    border-color: #1e293b !important;
+    background-color: #15223c !important;
+    border-color: #273854 !important;
 }
 
 .cargora-subcard-bg {
-    background-color: #081020 !important;
-    border-color: #1e293b !important;
+    background-color: #0d172c !important;
+    border-color: #23334d !important;
 }
 

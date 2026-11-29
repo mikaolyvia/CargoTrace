@@ -1,19 +1,19 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('content')
 <div class="space-y-4">
     <!-- E.1 Header Section (Compact & Full-Width) -->
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white p-4 rounded-3xl border border-slate-200/90 shadow-xs">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-[#15223c] p-4 rounded-3xl border border-slate-700/80 shadow-lg">
         <div>
-            <div class="flex items-center gap-2 text-xs text-slate-500 mb-0.5">
+            <div class="flex items-center gap-2 text-xs text-slate-300 mb-0.5">
                 <span class="font-bold text-blue-600">CargoTrace</span>
                 <span>/</span>
                 <span>Pelayaran Maritim</span>
                 <span>/</span>
-                <span class="text-slate-800 font-semibold">Peta Pelayaran Global & Navigasi AIS</span>
+                <span class="text-slate-200 font-semibold">Peta Pelayaran Global & Navigasi AIS</span>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-                <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                <h1 class="text-xl sm:text-2xl font-black text-white tracking-tight flex items-center gap-2">
                     Peta Maritim Global & Pusat Pelacakan Kapal
                 </h1>
                 @if(Auth::user()?->isCustomer())
@@ -33,7 +33,7 @@
                     </span>
                 @endif
             </div>
-            <p class="text-xs text-slate-500 mt-0.5">
+            <p class="text-xs text-slate-300 mt-0.5">
                 @if(Auth::user()?->isCustomer())
                     Monitoring kargo kontainer milik perusahaan Anda secara terisolasi dan aman di jalur pelayaran internasional.
                 @elseif(Auth::user()?->isOperator())
@@ -132,42 +132,42 @@
     <!-- E.2 Summary KPI Cards Bar -->
     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
         <!-- Total Monitored Shipments -->
-        <div class="bg-white p-3.5 rounded-2xl border border-slate-200/90 shadow-xs">
+        <div class="bg-[#15223c] p-3.5 rounded-2xl border border-slate-700/80 shadow-md">
             <div class="flex items-center justify-between text-slate-400 mb-1">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Dipantau</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Dipantau</span>
                 <span class="w-6 h-6 rounded-md bg-blue-50 text-blue-600 flex items-center justify-center text-xs font-bold">📦</span>
             </div>
-            <div class="text-xl font-black text-slate-900">{{ number_format($summary['total_monitored']) }}</div>
-            <div class="text-[10px] text-slate-500 mt-0.5">Kontainer Maritim</div>
+            <div class="text-xl font-black text-white">{{ number_format($summary['total_monitored']) }}</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Kontainer Maritim</div>
         </div>
 
         <!-- Connected Vessels -->
-        <div class="bg-white p-3.5 rounded-2xl border border-slate-200/90 shadow-xs">
+        <div class="bg-[#15223c] p-3.5 rounded-2xl border border-slate-700/80 shadow-md">
             <div class="flex items-center justify-between text-slate-400 mb-1">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Armada Kapal</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Armada Kapal</span>
                 <span class="w-6 h-6 rounded-md bg-cyan-50 text-cyan-600 flex items-center justify-center text-xs font-bold">🚢</span>
             </div>
             <div class="text-xl font-black text-cyan-600">{{ number_format($summary['total_vessels']) }}</div>
-            <div class="text-[10px] text-slate-500 mt-0.5">Kapal Kargo Aktif</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Kapal Kargo Aktif</div>
         </div>
 
         <!-- In Transit -->
-        <div class="bg-white p-3.5 rounded-2xl border border-slate-200/90 shadow-xs">
+        <div class="bg-[#15223c] p-3.5 rounded-2xl border border-slate-700/80 shadow-md">
             <div class="flex items-center justify-between text-slate-400 mb-1">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Dalam Pelayaran</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Dalam Pelayaran</span>
                 <span class="w-6 h-6 rounded-md bg-amber-50 text-amber-600 flex items-center justify-center text-xs font-bold">⚓</span>
             </div>
             <div class="text-xl font-black text-amber-600">{{ number_format($summary['in_transit_count']) }}</div>
-            <div class="text-[10px] text-slate-500 mt-0.5 flex items-center gap-1">
+            <div class="text-[10px] text-slate-400 mt-0.5 flex items-center gap-1">
                 <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
                 <span>Di Samudra Lepas</span>
             </div>
         </div>
 
         <!-- Delayed -->
-        <div class="bg-white p-3.5 rounded-2xl border border-slate-200/90 shadow-xs">
+        <div class="bg-[#15223c] p-3.5 rounded-2xl border border-slate-700/80 shadow-md">
             <div class="flex items-center justify-between text-slate-400 mb-1">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Terlambat</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Terlambat</span>
                 <span class="w-6 h-6 rounded-md bg-rose-50 text-rose-600 flex items-center justify-center text-xs font-bold">⏱️</span>
             </div>
             <div class="text-xl font-black text-rose-600">{{ number_format($summary['delayed_count']) }}</div>
@@ -175,20 +175,20 @@
         </div>
 
         <!-- Arrived / Delivered -->
-        <div class="bg-white p-3.5 rounded-2xl border border-slate-200/90 shadow-xs">
+        <div class="bg-[#15223c] p-3.5 rounded-2xl border border-slate-700/80 shadow-md">
             <div class="flex items-center justify-between text-slate-400 mb-1">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Tiba / Sandar</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Tiba / Sandar</span>
                 <span class="w-6 h-6 rounded-md bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs font-bold">🏁</span>
             </div>
             <div class="text-xl font-black text-emerald-600">{{ number_format($summary['arrived_count']) }}</div>
-            <div class="text-[10px] text-slate-500 mt-0.5">Pelabuhan Tujuan</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Pelabuhan Tujuan</div>
         </div>
     </div>
 
     <!-- B.6 Collapsible / Compact Filter Section -->
-    <details class="bg-white rounded-3xl border border-slate-200/90 shadow-xs group" {{ ($filters['search'] || $filters['vessel_id'] || $filters['country'] || $filters['port_id'] || $filters['status']) ? 'open' : '' }}>
+    <details class="bg-[#15223c] rounded-3xl border border-slate-700/80 shadow-lg group" {{ ($filters['search'] || $filters['vessel_id'] || $filters['country'] || $filters['port_id'] || $filters['status']) ? 'open' : '' }}>
         <summary class="p-3.5 px-5 flex items-center justify-between cursor-pointer list-none select-none">
-            <div class="flex items-center gap-2 text-xs font-bold text-slate-800">
+            <div class="flex items-center gap-2 text-xs font-bold text-slate-200">
                 <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
                 </svg>
@@ -212,11 +212,11 @@
                                name="q"
                                value="{{ $filters['search'] ?? '' }}"
                                placeholder="Cari nomor resi (CT-...), kontainer (MSKU-...), nama kapal, pelabuhan..."
-                               class="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-hidden text-slate-800 placeholder-slate-400">
+                               class="w-full pl-9 pr-4 py-2 bg-[#0d172c] border border-slate-700 text-slate-200 rounded-xl text-xs focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-hidden text-slate-800 placeholder-slate-400">
                     </div>
 
                     <div class="md:col-span-4">
-                        <select name="code" onchange="this.form.submit()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 outline-hidden">
+                        <select name="code" onchange="this.form.submit()" class="w-full px-3 py-2 bg-[#0d172c] border border-slate-700 text-slate-200 rounded-xl text-xs font-bold text-slate-200 outline-hidden">
                             <option value="">-- Pilih Kontainer / Resi Spesifik --</option>
                             @foreach($shipments as $s)
                                 <option value="{{ $s->tracking_number }}" {{ ($selectedShipment && $selectedShipment->id === $s->id) ? 'selected' : '' }}>
@@ -230,7 +230,7 @@
                 <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
                     <div>
                         <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Armada Kapal</label>
-                        <select name="vessel_id" class="w-full px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs outline-hidden font-semibold">
+                        <select name="vessel_id" class="w-full px-2 py-1.5 bg-[#0d172c] border border-slate-700 text-slate-200 rounded-xl text-xs outline-hidden font-semibold">
                             <option value="">Semua Kapal</option>
                             @foreach($vesselsList as $v)
                                 <option value="{{ $v->id }}" {{ ($filters['vessel_id'] ?? '') == $v->id ? 'selected' : '' }}>
@@ -242,7 +242,7 @@
 
                     <div>
                         <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Negara Pelabuhan</label>
-                        <select name="country" class="w-full px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs outline-hidden font-semibold">
+                        <select name="country" class="w-full px-2 py-1.5 bg-[#0d172c] border border-slate-700 text-slate-200 rounded-xl text-xs outline-hidden font-semibold">
                             <option value="">Semua Negara</option>
                             @foreach($countriesList as $c)
                                 <option value="{{ $c }}" {{ ($filters['country'] ?? '') == $c ? 'selected' : '' }}>
@@ -254,7 +254,7 @@
 
                     <div>
                         <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Pelabuhan</label>
-                        <select name="port_id" class="w-full px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs outline-hidden font-semibold">
+                        <select name="port_id" class="w-full px-2 py-1.5 bg-[#0d172c] border border-slate-700 text-slate-200 rounded-xl text-xs outline-hidden font-semibold">
                             <option value="">Semua Pelabuhan</option>
                             @foreach($portsList as $p)
                                 <option value="{{ $p->id }}" {{ ($filters['port_id'] ?? '') == $p->id ? 'selected' : '' }}>
@@ -266,7 +266,7 @@
 
                     <div>
                         <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Status Pelayaran</label>
-                        <select name="status" class="w-full px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs outline-hidden font-semibold">
+                        <select name="status" class="w-full px-2 py-1.5 bg-[#0d172c] border border-slate-700 text-slate-200 rounded-xl text-xs outline-hidden font-semibold">
                             <option value="">Semua Status</option>
                             <option value="CREATED" {{ ($filters['status'] ?? '') == 'CREATED' ? 'selected' : '' }}>Created</option>
                             <option value="BOOKED" {{ ($filters['status'] ?? '') == 'BOOKED' ? 'selected' : '' }}>Booked</option>
@@ -280,13 +280,13 @@
                     <div>
                         <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Berangkat Sejak</label>
                         <input type="date" name="start_date" value="{{ $filters['start_date'] ?? '' }}"
-                               class="w-full px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs outline-hidden">
+                               class="w-full px-2 py-1.5 bg-[#0d172c] border border-slate-700 text-slate-200 rounded-xl text-xs outline-hidden">
                     </div>
 
                     <div>
                         <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Tiba Hingga</label>
                         <input type="date" name="end_date" value="{{ $filters['end_date'] ?? '' }}"
-                               class="w-full px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs outline-hidden">
+                               class="w-full px-2 py-1.5 bg-[#0d172c] border border-slate-700 text-slate-200 rounded-xl text-xs outline-hidden">
                     </div>
                 </div>
 
@@ -411,7 +411,7 @@
                                 id="btn-floating-fit-route"
                                 onclick="fitCurrentRoute()"
                                 title="Fokuskan Peta ke Rute Kapal Terpilih"
-                                class="px-3 py-1.5 rounded-xl bg-white/95 hover:bg-white text-slate-800 text-xs font-extrabold shadow-xl border border-slate-200/90 backdrop-blur-md flex items-center gap-1.5 transition cursor-pointer hover:scale-105">
+                                class="px-3 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-cyan-300 text-xs font-extrabold shadow-xl border border-cyan-700/60 backdrop-blur-md flex items-center gap-1.5 transition cursor-pointer hover:scale-105">
                             <svg class="w-3.5 h-3.5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
                             </svg>
@@ -486,7 +486,7 @@
                 </div>
 
                 <!-- In-Map Port Quick Search Autocomplete -->
-                <div class="relative z-20 bg-white p-2.5 rounded-2xl border border-slate-200/90 shadow-xs">
+                <div class="relative z-20 bg-[#15223c] p-2.5 rounded-2xl border border-slate-700/80 shadow-md">
                     <div class="relative">
                         <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                             <span>🔍</span>
@@ -495,7 +495,7 @@
                                 id="map-port-search-input"
                                 placeholder="Cari pelabuhan dunia / Indonesia (misal: Tanjung Priok, Belawan, Tanjung Perak, Makassar, Singapore, Rotterdam)..."
                                 autocomplete="off"
-                                class="w-full pl-9 pr-8 py-1.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-medium focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-hidden">
+                                class="w-full pl-9 pr-8 py-1.5 bg-[#0d172c] border border-slate-700 text-slate-200 rounded-xl text-xs font-medium focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-hidden">
                         <button type="button"
                                 id="map-port-search-clear"
                                 onclick="clearPortSearch()"
@@ -504,15 +504,15 @@
                         </button>
                     </div>
                     <!-- Autocomplete Dropdown List -->
-                    <div id="map-port-search-results" class="absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-xl shadow-xl max-h-60 overflow-y-auto hidden z-30 divide-y divide-slate-100 text-xs"></div>
+                    <div id="map-port-search-results" class="absolute left-0 right-0 top-full mt-1 bg-[#15223c] border border-slate-700 rounded-xl shadow-xl max-h-60 overflow-y-auto hidden z-30 divide-y divide-slate-100 text-xs"></div>
                 </div>
             </div>
 
             <!-- AREA 2: Compact & Efficient Detail Tracking Panel (27% on desktop) -->
             <div id="detail-panel-column" class="detail-workspace-col">
-                <div class="bg-white rounded-3xl p-4 border border-slate-200/90 shadow-xl space-y-3.5 max-h-[660px] overflow-y-auto">
+                <div class="bg-[#15223c] rounded-3xl p-4 border border-slate-700/80 shadow-xl space-y-3.5 max-h-[660px] overflow-y-auto">
                     <!-- Panel Header with Vessel Image Thumbnail & Collapse Button -->
-                    <div class="flex items-start justify-between gap-2.5 pb-2.5 border-b border-slate-100">
+                    <div class="flex items-start justify-between gap-2.5 pb-2.5 border-b border-slate-700/80">
                         <div class="flex items-center gap-2.5 min-w-0">
                             <div class="w-16 h-12 rounded-xl overflow-hidden bg-slate-800 shrink-0 border border-slate-200 shadow-xs relative">
                                 <img id="panel-vessel-thumb"
@@ -522,7 +522,7 @@
                                      onerror="this.src='https://images.unsplash.com/photo-1518241353330-0f7941c2d9b5?w=400&auto=format&fit=crop&q=80'">
                             </div>
                             <div class="min-w-0">
-                                <h3 id="panel-vessel-name-clean" class="text-sm font-black text-slate-900 tracking-tight leading-tight truncate">
+                                <h3 id="panel-vessel-name-clean" class="text-sm font-black text-white tracking-tight leading-tight truncate">
                                     {{ $selectedShipment->vessel?->name ?? 'MV Ocean Breeze' }}
                                 </h3>
                                 <div class="text-[11px] text-slate-500 font-mono font-semibold truncate mt-0.5">
@@ -547,7 +547,7 @@
                     </div>
 
                     <!-- Navigation Tabs -->
-                    <div class="flex items-center justify-between border-b border-slate-200 text-[11px] font-bold overflow-x-auto">
+                    <div class="flex items-center justify-between border-b border-slate-700/80 text-[11px] font-bold overflow-x-auto">
                         <button type="button"
                                 onclick="switchTrackingTab('detail')"
                                 id="tab-btn-detail"
@@ -583,7 +583,7 @@
                     <!-- TAB 1: Detail Tracking Content -->
                     <div id="tab-content-detail" class="space-y-3">
                         <!-- Origin & Destination Port Banner -->
-                        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/90 flex items-center justify-between gap-1.5">
+                        <div class="p-3 rounded-2xl bg-[#0d172c] border border-slate-700/80 text-slate-200 flex items-center justify-between gap-1.5">
                             <div class="flex-1 min-w-0">
                                 <span class="text-[9px] uppercase font-bold text-slate-400 block">Port Asal</span>
                                 <div class="flex items-center gap-1 font-extrabold text-slate-900 text-[11px] mt-0.5 truncate">
@@ -622,7 +622,7 @@
 
                         <!-- 3-Column Metrics: ETA Saat Ini, Jadwal ETA, Delay -->
                         <div class="grid grid-cols-3 gap-1.5">
-                            <div class="p-2 rounded-xl bg-slate-50 border border-slate-200/90 text-center">
+                            <div class="p-2 rounded-xl bg-[#0d172c] border border-slate-700/80 text-slate-200 text-center">
                                 <span class="text-[9px] font-bold text-slate-400 uppercase tracking-tight block">ETA Terkini</span>
                                 <div id="panel-clean-current-eta" class="text-[11px] font-black text-slate-900 mt-0.5 leading-tight">
                                     {{ $etaDetails['estimated_arrival'] ? $etaDetails['estimated_arrival']->format('d M Y') : '-' }}
@@ -632,7 +632,7 @@
                                 </div>
                             </div>
 
-                            <div class="p-2 rounded-xl bg-slate-50 border border-slate-200/90 text-center">
+                            <div class="p-2 rounded-xl bg-[#0d172c] border border-slate-700/80 text-slate-200 text-center">
                                 <span class="text-[9px] font-bold text-slate-400 uppercase tracking-tight block">Jadwal ETA</span>
                                 <div id="panel-clean-scheduled-eta" class="text-[11px] font-black text-slate-900 mt-0.5 leading-tight">
                                     {{ $selectedShipment->expected_arrival ? $selectedShipment->expected_arrival->format('d M Y') : '-' }}
@@ -642,7 +642,7 @@
                                 </div>
                             </div>
 
-                            <div class="p-2 rounded-xl bg-slate-50 border border-slate-200/90 text-center flex flex-col items-center justify-between">
+                            <div class="p-2 rounded-xl bg-[#0d172c] border border-slate-700/80 text-slate-200 text-center flex flex-col items-center justify-between">
                                 <span class="text-[9px] font-bold text-slate-400 uppercase tracking-tight block">Delay</span>
                                 <div id="panel-clean-delay-val" class="text-[11px] font-black {{ $etaDetails['is_delayed'] ? 'text-amber-600' : 'text-emerald-600' }} mt-0.5">
                                     {{ $etaDetails['is_delayed'] ? ('+' . $etaDetails['delay_hours'] . 'h') : 'On Time' }}
@@ -659,7 +659,7 @@
                                 <span class="text-slate-500 flex items-center gap-1.5">
                                     <span>📍</span> <span>Posisi Kapal :</span>
                                 </span>
-                                <span id="panel-clean-coords" class="font-mono font-bold text-slate-800">
+                                <span id="panel-clean-coords" class="font-mono font-bold text-slate-200">
                                     {{ number_format(abs($selectedShipment->vessel?->last_latitude ?? 0), 1) }}°{{ ($selectedShipment->vessel?->last_latitude ?? 0) >= 0 ? 'N' : 'S' }}, {{ number_format(abs($selectedShipment->vessel?->last_longitude ?? 0), 1) }}°{{ ($selectedShipment->vessel?->last_longitude ?? 0) >= 0 ? 'E' : 'W' }}
                                 </span>
                             </div>
@@ -668,7 +668,7 @@
                                 <span class="text-slate-500 flex items-center gap-1.5">
                                     <span>⏱</span> <span>Kecepatan :</span>
                                 </span>
-                                <span id="panel-clean-speed" class="font-mono font-bold text-slate-800">
+                                <span id="panel-clean-speed" class="font-mono font-bold text-slate-200">
                                     {{ $etaDetails['current_speed_knots'] ?? 16.5 }} knot
                                 </span>
                             </div>
@@ -677,7 +677,7 @@
                                 <span class="text-slate-500 flex items-center gap-1.5">
                                     <span>🗺</span> <span>Jarak Sisa :</span>
                                 </span>
-                                <span id="panel-clean-remaining-nm" class="font-mono font-bold text-slate-800">
+                                <span id="panel-clean-remaining-nm" class="font-mono font-bold text-slate-200">
                                     {{ number_format($etaDetails['remaining_distance_nm']) }} NM
                                 </span>
                             </div>
@@ -711,15 +711,15 @@
                         </div>
 
                         <!-- Quick Cargo Summary Card -->
-                        <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-200/90 text-xs space-y-1.5">
-                            <div class="flex items-center justify-between font-bold text-slate-800 text-[11px]">
+                        <div class="p-2.5 rounded-2xl bg-[#0d172c] border border-slate-700/80 text-slate-200 text-xs space-y-1.5">
+                            <div class="flex items-center justify-between font-bold text-slate-200 text-[11px]">
                                 <span class="flex items-center gap-1.5">📦 <span>Deskripsi Manifes Kargo</span></span>
                                 <button type="button" onclick="switchTrackingTab('cargo')" class="text-blue-600 hover:text-blue-800 text-[10px] font-bold cursor-pointer">Lihat Rincian &rarr;</button>
                             </div>
                             <div class="text-[10px] text-slate-600 space-y-1">
                                 <div class="flex justify-between items-center">
                                     <span class="text-slate-400">Komoditas:</span>
-                                    <span id="panel-quick-cargo-type" class="font-bold text-slate-800 truncate max-w-[170px]">{{ $selectedShipment->cargo_type }}</span>
+                                    <span id="panel-quick-cargo-type" class="font-bold text-slate-200 truncate max-w-[170px]">{{ $selectedShipment->cargo_type }}</span>
                                 </div>
                                 <div class="flex justify-between items-center">
                                     <span class="text-slate-400">No. Kontainer:</span>
@@ -782,19 +782,19 @@
 
                     <!-- TAB 2: Deskripsi Barang & Manifes Kargo Content -->
                     <div id="tab-content-cargo" class="space-y-2.5 hidden">
-                        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/90 text-xs space-y-2">
-                            <div class="flex items-center justify-between font-bold text-slate-800 text-[11px] pb-1 border-b border-slate-200">
+                        <div class="p-3 rounded-2xl bg-[#0d172c] border border-slate-700/80 text-slate-200 text-xs space-y-2">
+                            <div class="flex items-center justify-between font-bold text-slate-200 text-[11px] pb-1 border-b border-slate-200">
                                 <span>Deskripsi Manifes Kargo</span>
                                 <span id="panel-cargo-badge" class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[9px] font-bold">Resmi</span>
                             </div>
                             <div class="space-y-1 text-[11px]">
                                 <div class="flex justify-between">
                                     <span class="text-slate-400">Kategori Barang:</span>
-                                    <span id="panel-cargo-full-type" class="font-bold text-slate-800">{{ $selectedShipment->cargo_type }}</span>
+                                    <span id="panel-cargo-full-type" class="font-bold text-slate-200">{{ $selectedShipment->cargo_type }}</span>
                                 </div>
                                 <div class="flex justify-between">
                                     <span class="text-slate-400">Nomor Kontainer:</span>
-                                    <span id="panel-cargo-full-container" class="font-mono font-bold text-slate-800">{{ $selectedShipment->container_number ?? '-' }}</span>
+                                    <span id="panel-cargo-full-container" class="font-mono font-bold text-slate-200">{{ $selectedShipment->container_number ?? '-' }}</span>
                                 </div>
                                 <div class="flex justify-between items-center">
                                     <span class="text-slate-400">Pengirim / Klien:</span>
@@ -812,11 +812,11 @@
                                 </div>
                                 <div class="flex justify-between">
                                     <span class="text-slate-400">Total Berat Kotor:</span>
-                                    <span id="panel-cargo-weight" class="font-mono font-bold text-slate-800">{{ number_format($selectedShipment->total_weight_kg, 1) }} kg</span>
+                                    <span id="panel-cargo-weight" class="font-mono font-bold text-slate-200">{{ number_format($selectedShipment->total_weight_kg, 1) }} kg</span>
                                 </div>
                                 <div class="flex justify-between">
                                     <span class="text-slate-400">Total Volume:</span>
-                                    <span id="panel-cargo-volume" class="font-mono font-bold text-slate-800">{{ number_format($selectedShipment->total_volume_cbm, 2) }} CBM</span>
+                                    <span id="panel-cargo-volume" class="font-mono font-bold text-slate-200">{{ number_format($selectedShipment->total_volume_cbm, 2) }} CBM</span>
                                 </div>
                                 <div class="flex justify-between">
                                     <span class="text-slate-400">Nilai Deklarasi:</span>
@@ -833,7 +833,7 @@
                             </div>
                             <div id="panel-cargo-items-list" class="space-y-2 max-h-72 overflow-y-auto pr-1">
                                 @forelse(($selectedShipment ? $selectedShipment->items : collect()) as $item)
-                                    <div class="p-2.5 rounded-xl bg-white border border-slate-200/90 shadow-2xs text-xs space-y-1">
+                                    <div class="p-2.5 rounded-xl bg-[#0d172c] border border-slate-700/80 text-slate-200 shadow-2xs text-xs space-y-1">
                                         <div class="flex items-start justify-between gap-2">
                                             <span class="font-extrabold text-slate-800 text-[11px] leading-snug">{{ $item->item_name }}</span>
                                             <span class="px-1.5 py-0.2 rounded-md bg-slate-100 text-slate-600 font-mono text-[9px] shrink-0 font-bold">HS {{ $item->hs_code ?? '-' }}</span>
@@ -884,14 +884,14 @@
                         </div>
                         <div class="space-y-2 max-h-80 overflow-y-auto pr-1">
                             @forelse(($selectedShipment ? $selectedShipment->trackingEvents : collect()) as $event)
-                                <div class="p-2 rounded-xl bg-slate-50 border border-slate-200 text-xs">
-                                    <div class="flex items-center justify-between font-bold text-slate-800">
+                                <div class="p-2 rounded-xl bg-[#0d172c] border border-slate-700 text-slate-200 text-xs">
+                                    <div class="flex items-center justify-between font-bold text-slate-200">
                                         <span class="text-[11px]">{{ $event->event_type }}</span>
                                         <span class="text-[9px] text-slate-400 font-mono">{{ $event->event_time ? $event->event_time->format('d M H:i') : '-' }}</span>
                                     </div>
                                     <div class="text-[10px] text-slate-600 mt-0.5">{{ $event->location?->name ?? 'Sea Checkpoint' }}</div>
                                     @if($event->description)
-                                        <p class="text-[10px] text-slate-500 mt-1 italic">{{ $event->description }}</p>
+                                        <p class="text-[10px] text-slate-400 mt-1 italic">{{ $event->description }}</p>
                                     @endif
                                 </div>
                             @empty
@@ -924,8 +924,8 @@
                         </div>
 
                         @if($destinationPortActivity)
-                            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-1.5">
-                                <div class="flex items-center justify-between font-bold text-slate-800 text-[11px]">
+                            <div class="p-3 rounded-2xl bg-[#0d172c] border border-slate-700 text-slate-200 text-xs space-y-1.5">
+                                <div class="flex items-center justify-between font-bold text-slate-200 text-[11px]">
                                     <span>Pelabuhan Tujuan</span>
                                     <span class="px-2 py-0.2 rounded-full text-[9px] bg-emerald-100 text-emerald-800 font-bold">
                                         {{ $destinationPortActivity['congestion_level'] }}
@@ -977,8 +977,8 @@
         @if($valuation)
             <!-- Multi-Currency Valuation & Customs Section -->
             <div class="space-y-3">
-                <div class="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-xs space-y-3">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+                <div class="bg-[#15223c] rounded-3xl p-5 border border-slate-700/80 shadow-lg space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-slate-700/80">
                         <div>
                             <h3 class="text-sm font-extrabold text-slate-900 tracking-tight">Valuasi Kargo & Konversi Nilai Pabean</h3>
                             <p class="text-[11px] text-slate-500">Penetapan nilai pabean multi-mata uang berbasis kurs valuta referensi harian</p>
@@ -991,10 +991,10 @@
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+                        <div class="p-3.5 rounded-2xl bg-[#0d172c] border border-slate-700/80 text-slate-200">
                             <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Total Nilai Dasar (USD)</span>
-                            <div class="text-xl font-black text-slate-900 mt-0.5">{{ $valuation['base']['formatted'] }}</div>
-                            <div class="text-[10px] text-slate-500 mt-0.5">Nilai deklarasi resmi manifes</div>
+                            <div class="text-xl font-black text-white mt-0.5">{{ $valuation['base']['formatted'] }}</div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">Nilai deklarasi resmi manifes</div>
                         </div>
 
                         <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200">
@@ -1028,7 +1028,7 @@
                                     </thead>
                                     <tbody class="divide-y divide-slate-100">
                                         @foreach($selectedShipment->items as $item)
-                                            <tr class="hover:bg-slate-50/60">
+                                            <tr class="hover:bg-[#1a2b47]/60">
                                                 <td class="p-2 font-semibold text-slate-800">{{ $item->item_name ?? $item->description ?? 'Barang Manifes' }}</td>
                                                 <td class="p-2 font-mono text-slate-500">{{ $item->hs_code ?? '-' }}</td>
                                                 <td class="p-2 text-right font-mono">{{ number_format($item->quantity) }}</td>
@@ -1049,12 +1049,12 @@
         @endif
     @else
         <!-- Empty State for Empty Filter Result -->
-        <div class="bg-white rounded-3xl p-12 text-center border border-slate-200 shadow-xs space-y-3">
+        <div class="bg-[#15223c] rounded-3xl p-12 text-center border border-slate-700/80 shadow-lg space-y-3">
             <div class="w-16 h-16 mx-auto rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-3xl font-bold">
                 🚢
             </div>
             <h3 class="text-lg font-bold text-slate-900">Tidak ada pengiriman yang cocok dengan filter</h3>
-            <p class="text-xs text-slate-500 max-w-md mx-auto">
+            <p class="text-xs text-slate-300 max-w-md mx-auto">
                 Silakan sesuaikan kriteria pencarian, pilih kapal lain, atau klik tombol di bawah untuk melihat seluruh armada aktif.
             </p>
             <div>
@@ -1509,15 +1509,15 @@ document.addEventListener('DOMContentLoaded', function () {
             const title = pt.name || (isOrigin ? s.origin.name : (isDest ? s.destination.name : `Titik Navigasi #${idx}`));
 
             html += `
-                <div class="p-2 rounded-xl bg-white border border-slate-200/90 shadow-2xs text-xs space-y-1 hover:border-cyan-400 transition">
+                <div class="p-2 rounded-xl bg-[#0d172c] border border-slate-700/80 text-slate-200 shadow-2xs text-xs space-y-1 hover:border-cyan-400 transition">
                     <div class="flex items-center justify-between gap-1.5">
                         <div class="flex items-center gap-1.5 min-w-0">
                             <span class="text-sm shrink-0">${icon}</span>
-                            <span class="font-bold text-slate-800 truncate text-[11px]">${title}</span>
+                            <span class="font-bold text-slate-200 truncate text-[11px]">${title}</span>
                         </div>
                         <span class="px-1.5 py-0.2 rounded text-[9px] font-bold ${badgeBg} shrink-0">${roleLabel}</span>
                     </div>
-                    <div class="flex items-center justify-between text-[10px] text-slate-500 pt-1 border-t border-slate-100">
+                    <div class="flex items-center justify-between text-[10px] text-slate-400 pt-1 border-t border-slate-100">
                         <span class="font-mono text-slate-600">${Number(pt.lat).toFixed(2)}°, ${Number(pt.lng).toFixed(2)}°</span>
                         <button type="button"
                                 onclick="focusOnWaypoint(${pt.lat}, ${pt.lng}, '${title.replace(/'/g, "\\'")}')"
@@ -1607,7 +1607,7 @@ document.addEventListener('DOMContentLoaded', function () {
             let html = '';
             items.forEach(it => {
                 html += `
-                    <div class="p-2.5 rounded-xl bg-white border border-slate-200/90 shadow-2xs text-xs space-y-1">
+                    <div class="p-2.5 rounded-xl bg-[#0d172c] border border-slate-700/80 text-slate-200 shadow-2xs text-xs space-y-1">
                         <div class="flex items-start justify-between gap-2">
                             <span class="font-extrabold text-slate-800 text-[11px] leading-snug">${it.item_name}</span>
                             <span class="px-1.5 py-0.2 rounded-md bg-slate-100 text-slate-600 font-mono text-[9px] shrink-0 font-bold">HS ${it.hs_code || '-'}</span>
@@ -2010,9 +2010,9 @@ document.addEventListener('DOMContentLoaded', function () {
             let html = '';
             matches.forEach(p => {
                 html += `
-                    <div class="p-2 hover:bg-slate-50 cursor-pointer flex items-center justify-between transition" onclick="zoomToPort(${p.latitude}, ${p.longitude}, '${p.name.replace(/'/g, "\\'")}', '${p.code}')">
+                    <div class="p-2 hover:bg-[#1a2b47] cursor-pointer flex items-center justify-between transition" onclick="zoomToPort(${p.latitude}, ${p.longitude}, '${p.name.replace(/'/g, "\\'")}', '${p.code}')">
                         <div>
-                            <div class="font-bold text-slate-800">${p.name}</div>
+                            <div class="font-bold text-slate-200">${p.name}</div>
                             <div class="text-[11px] text-slate-500">📍 ${p.city}, ${p.country}</div>
                         </div>
                         <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-bold">${p.code}</span>

@@ -5,13 +5,13 @@
 @section('content')
 <div class="space-y-6">
     <!-- Header Section -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-[#15223c] p-6 rounded-3xl border border-slate-700/70 shadow-lg" style="background-color: #15223c !important; border: 1px solid #273854 !important;">
         <div>
             <div class="flex items-center gap-2">
-                <span class="p-2 rounded-xl bg-blue-50 text-blue-600 border border-blue-100 text-lg">🔔</span>
-                <h1 class="text-xl font-black text-slate-800 tracking-tight">Pusat Notifikasi & Informasi Maritim</h1>
+                <span class="p-2.5 rounded-2xl bg-cyan-950/80 text-cyan-300 border border-cyan-800/80 text-lg">🔔</span>
+                <h1 class="text-xl font-black text-white tracking-tight">Pusat Notifikasi & Informasi Maritim</h1>
             </div>
-            <p class="text-xs text-slate-500 mt-1">
+            <p class="text-xs text-slate-300 mt-1">
                 Pemberitahuan real-time terkait pergerakan kapal, status kontainer, peringatan cuaca, dan kepabeanan.
             </p>
         </div>
@@ -20,7 +20,7 @@
             @if($unreadCount > 0)
                 <form action="{{ route('notifications.read_all') }}" method="POST">
                     @csrf
-                    <button type="submit" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition flex items-center gap-2 shadow-xs">
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition flex items-center gap-2 shadow-md shadow-cyan-600/30">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
                         </svg>
@@ -32,16 +32,16 @@
     </div>
 
     <!-- Filter Tabs -->
-    <div class="flex items-center gap-2 border-b border-slate-200 pb-3 text-xs font-bold">
+    <div class="flex items-center gap-2 border-b border-slate-700/80 pb-3 text-xs font-bold">
         <a href="{{ route('notifications.index', ['filter' => 'all']) }}" 
-           class="px-4 py-2 rounded-xl transition {{ $currentFilter === 'all' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-500 hover:bg-slate-100' }}">
+           class="px-4 py-2 rounded-xl transition border {{ $currentFilter === 'all' ? 'bg-cyan-600 text-white border-cyan-500 shadow-md shadow-cyan-600/30' : 'text-slate-300 bg-[#0d172c] hover:bg-[#15223c] border-slate-700/60' }}">
             Semua Notifikasi ({{ $notifications->total() }})
         </a>
         <a href="{{ route('notifications.index', ['filter' => 'unread']) }}" 
-           class="px-4 py-2 rounded-xl transition flex items-center gap-1.5 {{ $currentFilter === 'unread' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-500 hover:bg-slate-100' }}">
+           class="px-4 py-2 rounded-xl transition flex items-center gap-1.5 border {{ $currentFilter === 'unread' ? 'bg-cyan-600 text-white border-cyan-500 shadow-md shadow-cyan-600/30' : 'text-slate-300 bg-[#0d172c] hover:bg-[#15223c] border-slate-700/60' }}">
             <span>Belum Dibaca</span>
             @if($unreadCount > 0)
-                <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $currentFilter === 'unread' ? 'bg-white text-blue-600' : 'bg-blue-600 text-white' }} font-black">
+                <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $currentFilter === 'unread' ? 'bg-white text-cyan-700' : 'bg-rose-500 text-white' }} font-black">
                     {{ $unreadCount }}
                 </span>
             @endif
@@ -54,13 +54,13 @@
             @php
                 $isUnread = $notif->read_at === null;
                 $badgeInfo = match($notif->type) {
-                    'WARNING' => ['bg' => 'bg-amber-50', 'border' => 'border-amber-200', 'text' => 'text-amber-800', 'icon' => '⚠️', 'label' => 'Peringatan Operasional'],
-                    'ERROR' => ['bg' => 'bg-rose-50', 'border' => 'border-rose-200', 'text' => 'text-rose-800', 'icon' => '🚨', 'label' => 'Insiden / Masalah'],
-                    'SUCCESS' => ['bg' => 'bg-emerald-50', 'border' => 'border-emerald-200', 'text' => 'text-emerald-800', 'icon' => '✅', 'label' => 'Selesai / Terverifikasi'],
-                    default => ['bg' => 'bg-blue-50', 'border' => 'border-blue-200', 'text' => 'text-blue-800', 'icon' => 'ℹ️', 'label' => 'Informasi Pelayaran'],
+                    'WARNING' => ['bg' => 'bg-amber-950/80', 'border' => 'border-amber-700/80', 'text' => 'text-amber-300', 'icon' => '⚠️', 'label' => 'Peringatan Operasional'],
+                    'ERROR' => ['bg' => 'bg-rose-950/80', 'border' => 'border-rose-700/80', 'text' => 'text-rose-300', 'icon' => '🚨', 'label' => 'Insiden / Masalah'],
+                    'SUCCESS' => ['bg' => 'bg-emerald-950/80', 'border' => 'border-emerald-700/80', 'text' => 'text-emerald-300', 'icon' => '✅', 'label' => 'Selesai / Terverifikasi'],
+                    default => ['bg' => 'bg-blue-950/80', 'border' => 'border-blue-700/80', 'text' => 'text-blue-300', 'icon' => 'ℹ️', 'label' => 'Informasi Pelayaran'],
                 };
             @endphp
-            <div class="p-4 sm:p-5 rounded-2xl border transition {{ $isUnread ? 'bg-white border-blue-300 shadow-sm ring-1 ring-blue-500/10' : 'bg-slate-50/70 border-slate-200 opacity-80' }}">
+            <div class="p-4 sm:p-5 rounded-2xl border transition {{ $isUnread ? 'bg-[#1a2b47] border-cyan-500/50 shadow-lg ring-1 ring-cyan-500/20' : 'bg-[#15223c] border-slate-700/70 opacity-90' }}" style="background-color: {{ $isUnread ? '#1a2b47' : '#15223c' }} !important; border: 1px solid {{ $isUnread ? '#06b6d4' : '#273854' }} !important;">
                 <div class="flex items-start justify-between gap-4">
                     <div class="flex items-start gap-3.5">
                         <span class="text-xl shrink-0 mt-0.5">{{ $badgeInfo['icon'] }}</span>
@@ -70,7 +70,7 @@
                                     {{ $badgeInfo['label'] }}
                                 </span>
                                 @if($isUnread)
-                                    <span class="px-1.5 py-0.2 rounded-full bg-blue-600 text-white text-[9px] font-black uppercase tracking-wider">
+                                    <span class="px-1.5 py-0.2 rounded-full bg-cyan-500 text-slate-950 text-[9px] font-black uppercase tracking-wider">
                                         Baru
                                     </span>
                                 @endif
@@ -79,13 +79,13 @@
                                 </span>
                             </div>
 
-                            <h3 class="text-sm font-bold text-slate-800">{{ $notif->title }}</h3>
-                            <p class="text-xs text-slate-600 leading-relaxed">{{ $notif->message }}</p>
+                            <h3 class="text-sm font-bold text-white">{{ $notif->title }}</h3>
+                            <p class="text-xs text-slate-300 leading-relaxed">{{ $notif->message }}</p>
 
                             @if(!empty($notif->data))
-                                <div class="mt-2.5 p-2.5 rounded-xl bg-slate-100/80 border border-slate-200/80 text-[11px] text-slate-600 flex flex-wrap gap-x-4 gap-y-1 font-mono">
+                                <div class="mt-2.5 p-2.5 rounded-xl bg-[#0d172c] border border-slate-700/80 text-[11px] text-cyan-200 flex flex-wrap gap-x-4 gap-y-1 font-mono">
                                     @foreach($notif->data as $key => $val)
-                                        <span><b>{{ strtoupper(str_replace('_', ' ', $key)) }}:</b> {{ is_array($val) ? json_encode($val) : $val }}</span>
+                                        <span><b class="text-slate-400">{{ strtoupper(str_replace('_', ' ', $key)) }}:</b> <span class="text-white">{{ is_array($val) ? json_encode($val) : $val }}</span></span>
                                     @endforeach
                                 </div>
                             @endif
@@ -95,7 +95,7 @@
                     @if($isUnread)
                         <form action="{{ route('notifications.read', $notif->id) }}" method="POST" class="shrink-0">
                             @csrf
-                            <button type="submit" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition" title="Tandai telah dibaca">
+                            <button type="submit" class="px-3 py-1.5 rounded-xl bg-cyan-950/80 hover:bg-cyan-900 border border-cyan-700/80 text-cyan-200 text-xs font-bold transition shadow-xs" title="Tandai telah dibaca">
                                 Baca
                             </button>
                         </form>
@@ -103,9 +103,9 @@
                 </div>
             </div>
         @empty
-            <div class="text-center py-16 bg-white rounded-2xl border border-slate-200 p-8 space-y-2">
+            <div class="text-center py-16 bg-[#15223c] rounded-3xl border border-slate-700/70 p-8 space-y-2">
                 <span class="text-4xl">📭</span>
-                <h3 class="text-sm font-bold text-slate-700">Tidak Ada Notifikasi</h3>
+                <h3 class="text-sm font-bold text-slate-200">Tidak Ada Notifikasi</h3>
                 <p class="text-xs text-slate-400">Semua pemberitahuan sistem dan pergerakan kargo telah Anda baca.</p>
             </div>
         @endforelse

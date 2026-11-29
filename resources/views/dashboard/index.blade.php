@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('content')
 <!-- Verification & Welcome Alert Pill -->
@@ -11,7 +11,7 @@
 </div>
 
 <!-- Hero Ocean Container Ship Banner -->
-<div class="relative rounded-3xl overflow-hidden border border-slate-800/80 shadow-2xl bg-[#081222] min-h-[240px] flex flex-col justify-between p-6 sm:p-8 group" style="background-color: #081222 !important; border: 1px solid #1e293b !important;">
+<div class="relative rounded-3xl overflow-hidden border border-slate-800/80 shadow-2xl bg-[#111c33] min-h-[240px] flex flex-col justify-between p-6 sm:p-8 group" style="background-color: #111c33 !important; border: 1px solid #273854 !important;">
     <!-- Real Container Vessel Sailing Ocean (Zoomed-Out Wide Angle View matching Reference) -->
     <div class="absolute right-0 top-0 bottom-0 w-full md:w-3/4 lg:w-2/3 z-0 pointer-events-none overflow-hidden flex items-center justify-end">
         <img src="{{ asset('images/cargo-ship-hero.jpg') }}?v={{ file_exists(public_path('images/cargo-ship-hero.jpg')) ? filemtime(public_path('images/cargo-ship-hero.jpg')) : 1 }}"
@@ -21,7 +21,7 @@
     </div>
 
     <!-- Oceanic Gradient Dark Overlays for High Contrast Text Readability -->
-    <div class="absolute inset-0 z-1" style="background: linear-gradient(90deg, #070e1b 0%, rgba(7, 14, 27, 0.94) 38%, rgba(7, 14, 27, 0.5) 65%, transparent 100%);"></div>
+    <div class="absolute inset-0 z-1" style="background: linear-gradient(90deg, #0b1326 0%, rgba(7, 14, 27, 0.94) 38%, rgba(7, 14, 27, 0.5) 65%, transparent 100%);"></div>
     <div class="absolute inset-0 z-1" style="background: linear-gradient(0deg, rgba(7, 14, 27, 0.8) 0%, transparent 60%);"></div>
 
     <!-- AIS Satellite & Vector Radar Overlays -->
@@ -117,7 +117,7 @@
 </div>
 
 <!-- Multi-Currency Valuation Banner with 3D Cargo Ship & World Map -->
-<div class="relative overflow-hidden p-5 sm:p-6 rounded-2xl bg-[#0c1629] border border-slate-800/90 shadow-xl flex flex-col lg:flex-row lg:items-center justify-between gap-5" style="background-color: #0c1629 !important; border: 1px solid #1e293b !important;">
+<div class="relative overflow-hidden p-5 sm:p-6 rounded-2xl bg-[#15223c] border border-slate-700/80 shadow-xl flex flex-col lg:flex-row lg:items-center justify-between gap-5" style="background-color: #15223c !important; border: 1px solid #273854 !important;">
     <!-- Subtle World Map Silhouette SVG in Background -->
     <div class="absolute -right-10 -bottom-10 w-96 h-48 opacity-5 pointer-events-none">
         <svg viewBox="0 0 1000 500" class="w-full h-full fill-white">
@@ -127,12 +127,12 @@
 
     <div class="flex items-center gap-4 relative z-10">
         <!-- Container Ship Image Graphic for Valuation Card -->
-        <div class="relative w-20 h-16 sm:w-24 sm:h-16 rounded-2xl overflow-hidden border border-cyan-500/50 shadow-lg shadow-cyan-500/25 shrink-0 group" style="background-color: #070e1b;">
+        <div class="relative w-20 h-16 sm:w-24 sm:h-16 rounded-2xl overflow-hidden border border-cyan-500/50 shadow-lg shadow-cyan-500/25 shrink-0 group" style="background-color: #0b1326;">
             <img src="{{ asset('images/cargo-ship-hero.jpg') }}?v={{ file_exists(public_path('images/cargo-ship-hero.jpg')) ? filemtime(public_path('images/cargo-ship-hero.jpg')) : 1 }}" 
                  alt="Container Vessel Valuation" 
                  class="w-full h-full object-cover object-center group-hover:scale-110 transition-transform duration-500">
-            <div class="absolute inset-0 bg-gradient-to-t from-[#0c1629]/80 via-transparent to-transparent"></div>
-            <span class="absolute bottom-1 right-1 text-[8px] font-black font-mono text-cyan-300 bg-[#070e1b]/90 border border-cyan-500/40 px-1 py-0.2 rounded flex items-center gap-0.5">
+            <div class="absolute inset-0 bg-gradient-to-t from-[#15223c]/80 via-transparent to-transparent"></div>
+            <span class="absolute bottom-1 right-1 text-[8px] font-black font-mono text-cyan-300 bg-[#0b1326]/90 border border-cyan-500/40 px-1 py-0.2 rounded flex items-center gap-0.5">
                 <span>🚢</span> AIS
             </span>
         </div>
@@ -162,7 +162,7 @@
 <!-- 5 Maritime KPI Metric Cards with Glowing Waves -->
 <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
     <!-- Card 1: Total Kontainer -->
-    <div class="bg-[#0c1629] p-5 rounded-2xl border border-slate-800/90 shadow-lg hover:border-cyan-500/40 transition group relative overflow-hidden flex flex-col justify-between" style="background-color: #0c1629 !important; border: 1px solid #1e293b !important;">
+    <div class="bg-[#15223c] p-5 rounded-2xl border border-slate-700/80 shadow-lg hover:border-cyan-500/40 transition group relative overflow-hidden flex flex-col justify-between" style="background-color: #15223c !important; border: 1px solid #273854 !important;">
         <div class="flex items-center justify-between text-slate-400 mb-2">
             <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Kontainer <span class="text-[10px] text-slate-500 font-normal font-mono">(Total Shipments)</span></span>
             <div class="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-400 border border-blue-500/20 flex items-center justify-center font-bold text-sm group-hover:scale-110 transition">
@@ -181,7 +181,7 @@
     </div>
 
     <!-- Card 2: Dalam Pelayaran -->
-    <div class="bg-[#0c1629] p-5 rounded-2xl border border-slate-800/90 shadow-lg hover:border-amber-500/40 transition group relative overflow-hidden flex flex-col justify-between" style="background-color: #0c1629 !important; border: 1px solid #1e293b !important;">
+    <div class="bg-[#15223c] p-5 rounded-2xl border border-slate-700/80 shadow-lg hover:border-amber-500/40 transition group relative overflow-hidden flex flex-col justify-between" style="background-color: #15223c !important; border: 1px solid #273854 !important;">
         <div class="flex items-center justify-between text-slate-400 mb-2">
             <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Dalam Pelayaran</span>
             <div class="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/20 flex items-center justify-center font-bold text-sm group-hover:scale-110 transition">
@@ -200,7 +200,7 @@
     </div>
 
     <!-- Card 3: Delivered -->
-    <div class="bg-[#0c1629] p-5 rounded-2xl border border-slate-800/90 shadow-lg hover:border-emerald-500/40 transition group relative overflow-hidden flex flex-col justify-between" style="background-color: #0c1629 !important; border: 1px solid #1e293b !important;">
+    <div class="bg-[#15223c] p-5 rounded-2xl border border-slate-700/80 shadow-lg hover:border-emerald-500/40 transition group relative overflow-hidden flex flex-col justify-between" style="background-color: #15223c !important; border: 1px solid #273854 !important;">
         <div class="flex items-center justify-between text-slate-400 mb-2">
             <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Delivered</span>
             <div class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center font-bold text-sm group-hover:scale-110 transition">
@@ -219,7 +219,7 @@
     </div>
 
     <!-- Card 4: Delayed (Terlambat) -->
-    <div class="bg-[#0c1629] p-5 rounded-2xl border border-slate-800/90 shadow-lg hover:border-rose-500/40 transition group relative overflow-hidden flex flex-col justify-between" style="background-color: #0c1629 !important; border: 1px solid #1e293b !important;">
+    <div class="bg-[#15223c] p-5 rounded-2xl border border-slate-700/80 shadow-lg hover:border-rose-500/40 transition group relative overflow-hidden flex flex-col justify-between" style="background-color: #15223c !important; border: 1px solid #273854 !important;">
         <div class="flex items-center justify-between text-slate-400 mb-2">
             <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Delayed (Terlambat)</span>
             <div class="w-8 h-8 rounded-lg bg-rose-500/10 text-rose-400 border border-rose-500/20 flex items-center justify-center font-bold text-sm group-hover:scale-110 transition">
@@ -238,7 +238,7 @@
     </div>
 
     <!-- Card 5: Open Exceptions -->
-    <div class="bg-[#0c1629] p-5 rounded-2xl border border-slate-800/90 shadow-lg hover:border-purple-500/40 transition group relative overflow-hidden flex flex-col justify-between" style="background-color: #0c1629 !important; border: 1px solid #1e293b !important;">
+    <div class="bg-[#15223c] p-5 rounded-2xl border border-slate-700/80 shadow-lg hover:border-purple-500/40 transition group relative overflow-hidden flex flex-col justify-between" style="background-color: #15223c !important; border: 1px solid #273854 !important;">
         <div class="flex items-center justify-between text-slate-400 mb-2">
             <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Open Exceptions</span>
             <div class="w-8 h-8 rounded-lg bg-purple-500/10 text-purple-400 border border-purple-500/20 flex items-center justify-center font-bold text-sm group-hover:scale-110 transition">
@@ -337,7 +337,7 @@
 <!-- Charts Row: Status Doughnut & Carrier Distribution (Chart.js Data Visualization) -->
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
     <!-- Status Distribution Doughnut Chart with Legend -->
-    <div class="bg-[#0c1629] p-6 rounded-2xl border border-slate-800/90 shadow-xl flex flex-col justify-between" style="background-color: #0c1629 !important; border: 1px solid #1e293b !important;">
+    <div class="bg-[#15223c] p-6 rounded-2xl border border-slate-700/80 shadow-xl flex flex-col justify-between" style="background-color: #15223c !important; border: 1px solid #273854 !important;">
         <div>
             <div class="flex items-center justify-between mb-2">
                 <h3 class="text-sm font-extrabold text-white tracking-tight">Distribusi Status Pengiriman</h3>
@@ -372,7 +372,7 @@
     </div>
 
     <!-- Carrier Distribution Bar Chart -->
-    <div class="bg-[#0c1629] p-6 rounded-2xl border border-slate-800/90 shadow-xl lg:col-span-2 flex flex-col justify-between" style="background-color: #0c1629 !important; border: 1px solid #1e293b !important;">
+    <div class="bg-[#15223c] p-6 rounded-2xl border border-slate-700/80 shadow-xl lg:col-span-2 flex flex-col justify-between" style="background-color: #15223c !important; border: 1px solid #273854 !important;">
         <div>
             <div class="flex items-center justify-between mb-4">
                 <h3 class="text-sm font-extrabold text-white tracking-tight">Beban Muatan Ocean Carrier</h3>
@@ -390,7 +390,7 @@
 </div>
 
 <!-- Active Ocean Shipments Table with Server-Side Search & Multi-Criteria Filters -->
-<div id="shipments-table" class="bg-[#0c1629] rounded-2xl border border-slate-800/90 shadow-xl overflow-hidden" style="background-color: #0c1629 !important; border: 1px solid #1e293b !important;">
+<div id="shipments-table" class="bg-[#15223c] rounded-2xl border border-slate-700/80 shadow-xl overflow-hidden" style="background-color: #15223c !important; border: 1px solid #273854 !important;">
     <div class="p-6 border-b border-slate-800 flex flex-col gap-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
@@ -414,7 +414,7 @@
         </div>
 
         <!-- Filter Bar Form -->
-        <form method="GET" action="{{ route('dashboard') }}" class="bg-[#081020] p-4 rounded-xl border border-slate-800 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 text-xs text-slate-200" style="background-color: #081020 !important; border: 1px solid #1e293b !important;">
+        <form method="GET" action="{{ route('dashboard') }}" class="bg-[#0d172c] p-4 rounded-xl border border-slate-800 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 text-xs text-slate-200" style="background-color: #0d172c !important; border: 1px solid #273854 !important;">
             <!-- Keyword Search -->
             <div>
                 <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Cari Resi / Kontainer / Kargo</label>
@@ -523,7 +523,7 @@
 
     <div class="overflow-x-auto">
         <table class="w-full text-left text-xs">
-            <thead class="bg-[#081020] text-slate-400 uppercase font-bold text-[10px] tracking-wider border-b border-slate-800">
+            <thead class="bg-[#0d172c] text-slate-400 uppercase font-bold text-[10px] tracking-wider border-b border-slate-800">
                 <tr>
                     <th class="px-6 py-3.5">No. Resi & Kontainer</th>
                     <th class="px-6 py-3.5">Kapal & Carrier</th>
@@ -684,7 +684,7 @@
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
     @if(Auth::check() && Auth::user()->isCustomer())
         <!-- Customer View: My Recent Cargo Alerts -->
-        <div class="bg-[#0c1629] p-6 rounded-2xl border border-slate-800/90 shadow-xl">
+        <div class="bg-[#15223c] p-6 rounded-2xl border border-slate-700/80 shadow-xl">
             <div class="flex items-center justify-between mb-4">
                 <div class="flex items-center gap-2">
                     <span class="p-1.5 rounded-lg bg-cyan-950 text-cyan-400 border border-cyan-800">🔔</span>
@@ -696,7 +696,7 @@
             </div>
             <div class="space-y-3">
                 @forelse($metrics['recent_notifications'] as $notif)
-                    <div class="p-3.5 rounded-xl bg-[#081020] border border-slate-800 flex items-start gap-3 text-xs">
+                    <div class="p-3.5 rounded-xl bg-[#0d172c] border border-slate-800 flex items-start gap-3 text-xs">
                         <span class="text-base shrink-0 mt-0.5">
                             {{ $notif->type === 'WARNING' ? '⚠️' : ($notif->type === 'SUCCESS' ? '✅' : 'ℹ️') }}
                         </span>
@@ -713,7 +713,7 @@
         </div>
     @else
         <!-- Admin & Operator View: Operational Audit Log Feed -->
-        <div class="bg-[#0c1629] p-6 rounded-2xl border border-slate-800/90 shadow-xl">
+        <div class="bg-[#15223c] p-6 rounded-2xl border border-slate-700/80 shadow-xl">
             <div class="flex items-center justify-between mb-4">
                 <div class="flex items-center gap-2">
                     <span class="p-1.5 rounded-lg bg-purple-950 text-purple-400 border border-purple-800">🛡️</span>
@@ -725,7 +725,7 @@
             </div>
             <div class="space-y-3">
                 @forelse($metrics['recent_audit_logs'] as $log)
-                    <div class="p-3 rounded-xl bg-[#081020] border border-slate-800 flex items-center justify-between text-xs">
+                    <div class="p-3 rounded-xl bg-[#0d172c] border border-slate-800 flex items-center justify-between text-xs">
                         <div>
                             <div class="font-bold text-slate-200 flex items-center gap-2">
                                 <span class="px-1.5 py-0.5 rounded bg-purple-900/60 text-purple-300 font-mono text-[10px] uppercase font-bold border border-purple-700/60">{{ $log->action }}</span>
@@ -743,7 +743,7 @@
     @endif
 
     <!-- Security & Compliance Policy Card -->
-    <div class="bg-[#0c1629] p-6 rounded-2xl border border-slate-800/90 shadow-xl flex flex-col justify-between">
+    <div class="bg-[#15223c] p-6 rounded-2xl border border-slate-700/80 shadow-xl flex flex-col justify-between">
         <div>
             <div class="flex items-center justify-between mb-4">
                 <div class="flex items-center gap-2">
@@ -777,7 +777,7 @@
 </div>
 
 <!-- Maritime Glossary & Guide Section (Agar Pengguna Tidak Bingung) -->
-<div id="maritime-glossary" class="bg-[#0c1629] p-6 sm:p-8 rounded-3xl border border-slate-800 shadow-xl space-y-6">
+<div id="maritime-glossary" class="bg-[#15223c] p-6 sm:p-8 rounded-3xl border border-slate-800 shadow-xl space-y-6">
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-800 pb-4">
         <div>
             <div class="flex items-center gap-2">
@@ -795,7 +795,7 @@
 
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <!-- Item 1: AIS -->
-        <div class="p-4 rounded-2xl bg-[#081020] border border-slate-800 space-y-1.5">
+        <div class="p-4 rounded-2xl bg-[#0d172c] border border-slate-800 space-y-1.5">
             <div class="flex items-center gap-2">
                 <span class="text-base">📡</span>
                 <h4 class="text-xs font-bold text-white">AIS (Automatic Identification System)</h4>
@@ -806,7 +806,7 @@
         </div>
 
         <!-- Item 2: ETA vs Expected Arrival -->
-        <div class="p-4 rounded-2xl bg-[#081020] border border-slate-800 space-y-1.5">
+        <div class="p-4 rounded-2xl bg-[#0d172c] border border-slate-800 space-y-1.5">
             <div class="flex items-center gap-2">
                 <span class="text-base">⏱️</span>
                 <h4 class="text-xs font-bold text-white">ETA vs Jadwal Awal (Expected)</h4>
@@ -818,7 +818,7 @@
         </div>
 
         <!-- Item 3: UN/LOCODE -->
-        <div class="p-4 rounded-2xl bg-[#081020] border border-slate-800 space-y-1.5">
+        <div class="p-4 rounded-2xl bg-[#0d172c] border border-slate-800 space-y-1.5">
             <div class="flex items-center gap-2">
                 <span class="text-base">⚓</span>
                 <h4 class="text-xs font-bold text-white">UN/LOCODE (Kode Pelabuhan PBB)</h4>
@@ -829,7 +829,7 @@
         </div>
 
         <!-- Item 4: Delay Severity -->
-        <div class="p-4 rounded-2xl bg-[#081020] border border-slate-800 space-y-1.5">
+        <div class="p-4 rounded-2xl bg-[#0d172c] border border-slate-800 space-y-1.5">
             <div class="flex items-center gap-2">
                 <span class="text-base">⚠️</span>
                 <h4 class="text-xs font-bold text-white">Tingkat Keterlambatan (Delay Severity)</h4>
@@ -842,7 +842,7 @@
         </div>
 
         <!-- Item 5: HS Code -->
-        <div class="p-4 rounded-2xl bg-[#081020] border border-slate-800 space-y-1.5">
+        <div class="p-4 rounded-2xl bg-[#0d172c] border border-slate-800 space-y-1.5">
             <div class="flex items-center gap-2">
                 <span class="text-base">📋</span>
                 <h4 class="text-xs font-bold text-white">HS Code (Harmonized System)</h4>
@@ -853,7 +853,7 @@
         </div>
 
         <!-- Item 6: Port Congestion & Berthing -->
-        <div class="p-4 rounded-2xl bg-[#081020] border border-slate-800 space-y-1.5">
+        <div class="p-4 rounded-2xl bg-[#0d172c] border border-slate-800 space-y-1.5">
             <div class="flex items-center gap-2">
                 <span class="text-base">🏗️</span>
                 <h4 class="text-xs font-bold text-white">Antrean Sandar (Port Congestion)</h4>
@@ -868,7 +868,7 @@
 @if(Auth::check() && (Auth::user()->isAdmin() || Auth::user()->isOperator()))
 <!-- Modal Tambah Kargo Baru (Operator & Administrator) -->
 <div id="createShipmentModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-[#0c1629] rounded-3xl border border-slate-700 shadow-2xl max-w-2xl w-full p-6 sm:p-8 space-y-6 animate-in fade-in zoom-in duration-200 my-8 text-white">
+    <div class="bg-[#15223c] rounded-3xl border border-slate-700 shadow-2xl max-w-2xl w-full p-6 sm:p-8 space-y-6 animate-in fade-in zoom-in duration-200 my-8 text-white">
         <div class="flex items-center justify-between border-b border-slate-800 pb-4">
             <div class="flex items-center gap-2.5">
                 <div class="w-10 h-10 rounded-xl bg-cyan-950 text-cyan-400 border border-cyan-800 flex items-center justify-center font-bold text-lg">
@@ -892,7 +892,7 @@
                 <!-- Customer -->
                 <div>
                     <label class="block font-bold text-slate-300 mb-1">Pemilik Kargo (Customer) <span class="text-rose-400">*</span></label>
-                    <select name="customer_id" required class="w-full px-3 py-2 rounded-xl border border-slate-700 bg-[#081020] font-medium text-white focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+                    <select name="customer_id" required class="w-full px-3 py-2 rounded-xl border border-slate-700 bg-[#0d172c] font-medium text-white focus:ring-2 focus:ring-cyan-500 focus:outline-none">
                         <option value="">-- Pilih Customer --</option>
                         @foreach($customers as $c)
                             <option value="{{ $c->id }}">{{ $c->name }} ({{ $c->email }})</option>
@@ -904,13 +904,13 @@
                 <div>
                     <label class="block font-bold text-slate-300 mb-1">No. Telepon / Hotline PT Pengirim</label>
                     <input type="text" name="customer_phone" placeholder="Contoh: +62 811-9876-5432"
-                           class="w-full px-3 py-2 rounded-xl border border-slate-700 bg-[#081020] font-medium text-white focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+                           class="w-full px-3 py-2 rounded-xl border border-slate-700 bg-[#0d172c] font-medium text-white focus:ring-2 focus:ring-cyan-500 focus:outline-none">
                 </div>
 
                 <!-- Carrier -->
                 <div>
                     <label class="block font-bold text-slate-300 mb-1">Shipping Line (Carrier) <span class="text-rose-400">*</span></label>
-                    <select name="carrier_id" required class="w-full px-3 py-2 rounded-xl border border-slate-700 bg-[#081020] font-medium text-white focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+                    <select name="carrier_id" required class="w-full px-3 py-2 rounded-xl border border-slate-700 bg-[#0d172c] font-medium text-white focus:ring-2 focus:ring-cyan-500 focus:outline-none">
                         <option value="">-- Pilih Carrier --</option>
                         @foreach($carriers as $cr)
                             <option value="{{ $cr->id }}">{{ $cr->name }} ({{ $cr->code }})</option>
@@ -921,7 +921,7 @@
                 <!-- Origin Port -->
                 <div>
                     <label class="block font-bold text-slate-300 mb-1">Pelabuhan Asal (Origin) <span class="text-rose-400">*</span></label>
-                    <select name="origin_id" required class="w-full px-3 py-2 rounded-xl border border-slate-700 bg-[#081020] font-medium text-white focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+                    <select name="origin_id" required class="w-full px-3 py-2 rounded-xl border border-slate-700 bg-[#0d172c] font-medium text-white focus:ring-2 focus:ring-cyan-500 focus:outline-none">
                         <option value="">-- Pilih Pelabuhan Asal --</option>
                         @foreach($locations as $loc)
                             <option value="{{ $loc->id }}">{{ $loc->name }} [{{ $loc->code }}] - {{ $loc->country }}</option>
@@ -932,7 +932,7 @@
                 <!-- Destination Port -->
                 <div>
                     <label class="block font-bold text-slate-300 mb-1">Pelabuhan Tujuan (Destination) <span class="text-rose-400">*</span></label>
-                    <select name="destination_id" required class="w-full px-3 py-2 rounded-xl border border-slate-700 bg-[#081020] font-medium text-white focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+                    <select name="destination_id" required class="w-full px-3 py-2 rounded-xl border border-slate-700 bg-[#0d172c] font-medium text-white focus:ring-2 focus:ring-cyan-500 focus:outline-none">
                         <option value="">-- Pilih Pelabuhan Tujuan --</option>
                         @foreach($locations as $loc)
                             <option value="{{ $loc->id }}">{{ $loc->name }} [{{ $loc->code }}] - {{ $loc->country }}</option>
@@ -943,7 +943,7 @@
                 <!-- Cargo Type -->
                 <div>
                     <label class="block font-bold text-slate-300 mb-1">Jenis Kargo <span class="text-rose-400">*</span></label>
-                    <select name="cargo_type" required class="w-full px-3 py-2 rounded-xl border border-slate-700 bg-[#081020] font-medium text-white focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+                    <select name="cargo_type" required class="w-full px-3 py-2 rounded-xl border border-slate-700 bg-[#0d172c] font-medium text-white focus:ring-2 focus:ring-cyan-500 focus:outline-none">
                         <option value="GENERAL">GENERAL (Barang Umum / Standar)</option>
                         <option value="REEFER">REEFER (Kontainer Berpendingin)</option>
                         <option value="HAZMAT">HAZMAT (Bahan Kimia / Berbahaya)</option>
@@ -956,41 +956,41 @@
                 <div>
                     <label class="block font-bold text-slate-300 mb-1">Deskripsi Barang Kargo <span class="text-rose-400">*</span></label>
                     <input type="text" name="item_name" required placeholder="Contoh: Mesin Industri CNC & Suku Cadang"
-                           class="w-full px-3 py-2 rounded-xl border border-slate-700 bg-[#081020] font-medium text-white focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+                           class="w-full px-3 py-2 rounded-xl border border-slate-700 bg-[#0d172c] font-medium text-white focus:ring-2 focus:ring-cyan-500 focus:outline-none">
                 </div>
 
                 <!-- Quantity & Weight -->
                 <div>
                     <label class="block font-bold text-slate-300 mb-1">Jumlah Kontainer / Paket <span class="text-rose-400">*</span></label>
                     <input type="number" name="quantity" required min="1" value="1"
-                           class="w-full px-3 py-2 rounded-xl border border-slate-700 bg-[#081020] font-medium text-white focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+                           class="w-full px-3 py-2 rounded-xl border border-slate-700 bg-[#0d172c] font-medium text-white focus:ring-2 focus:ring-cyan-500 focus:outline-none">
                 </div>
 
                 <div>
                     <label class="block font-bold text-slate-300 mb-1">Total Berat Kargo (Kg) <span class="text-rose-400">*</span></label>
                     <input type="number" step="0.01" name="weight_kg" required min="1" value="5000"
-                           class="w-full px-3 py-2 rounded-xl border border-slate-700 bg-[#081020] font-medium text-white focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+                           class="w-full px-3 py-2 rounded-xl border border-slate-700 bg-[#0d172c] font-medium text-white focus:ring-2 focus:ring-cyan-500 focus:outline-none">
                 </div>
 
                 <!-- Declared Value (USD) -->
                 <div>
                     <label class="block font-bold text-slate-300 mb-1">Nilai Pabean Kargo (USD) <span class="text-rose-400">*</span></label>
                     <input type="number" step="0.01" name="declared_value" required min="0" value="45000"
-                           class="w-full px-3 py-2 rounded-xl border border-slate-700 bg-[#081020] font-medium text-white focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+                           class="w-full px-3 py-2 rounded-xl border border-slate-700 bg-[#0d172c] font-medium text-white focus:ring-2 focus:ring-cyan-500 focus:outline-none">
                 </div>
 
                 <!-- Expected Departure -->
                 <div>
                     <label class="block font-bold text-slate-300 mb-1">Jadwal Keberangkatan (ETD) <span class="text-rose-400">*</span></label>
                     <input type="datetime-local" name="expected_departure" required value="{{ now()->format('Y-m-d\TH:i') }}"
-                           class="w-full px-3 py-2 rounded-xl border border-slate-700 bg-[#081020] font-medium text-white focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+                           class="w-full px-3 py-2 rounded-xl border border-slate-700 bg-[#0d172c] font-medium text-white focus:ring-2 focus:ring-cyan-500 focus:outline-none">
                 </div>
 
                 <!-- Expected Arrival -->
                 <div class="sm:col-span-2">
                     <label class="block font-bold text-slate-300 mb-1">Jadwal Tiba Rencana (ETA) <span class="text-rose-400">*</span></label>
                     <input type="datetime-local" name="expected_arrival" required value="{{ now()->addDays(7)->format('Y-m-d\TH:i') }}"
-                           class="w-full px-3 py-2 rounded-xl border border-slate-700 bg-[#081020] font-medium text-white focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+                           class="w-full px-3 py-2 rounded-xl border border-slate-700 bg-[#0d172c] font-medium text-white focus:ring-2 focus:ring-cyan-500 focus:outline-none">
                 </div>
             </div>
 
@@ -1061,7 +1061,7 @@
                             '#10b981'  // DELIVERED
                         ],
                         borderWidth: 2,
-                        borderColor: '#0c1629',
+                        borderColor: '#15223c',
                         hoverOffset: 4
                     }]
                 },

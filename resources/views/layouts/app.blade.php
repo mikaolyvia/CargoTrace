@@ -26,7 +26,7 @@
 
     <style>
         html, body {
-            background-color: #070e1b !important;
+            background-color: #0b1326 !important;
             color: #f1f5f9 !important;
             font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
         }
@@ -68,12 +68,12 @@
     </style>
 </head>
 
-<body class="h-full flex overflow-hidden text-slate-100 bg-[#070e1b]" style="background-color: #070e1b !important;">
+<body class="h-full flex overflow-hidden text-slate-100 bg-[#0b1326]" style="background-color: #0b1326 !important;">
     <!-- Left Maritime SaaS Sidebar Navigation -->
-    <aside class="w-64 bg-[#050914] text-slate-300 flex flex-col justify-between border-r border-slate-800/80 select-none z-40 shrink-0" style="background-color: #050914 !important;">
+    <aside class="w-64 bg-[#0f192e] text-slate-300 flex flex-col justify-between border-r border-slate-700/60 select-none z-40 shrink-0" style="background-color: #0f192e !important; border-color: #273854 !important;">
         <div>
             <!-- Maritime Brand Header -->
-            <div class="h-18 px-5 flex items-center justify-between border-b border-slate-800/80 bg-[#070d18]" style="background-color: #070d18 !important;">
+            <div class="h-18 px-5 flex items-center justify-between border-b border-slate-700/60 bg-[#0f192e]" style="background-color: #0f192e !important; border-color: #273854 !important;">
                 <a href="{{ route('dashboard') }}" class="flex items-center gap-3 group">
                     <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-600 to-blue-600 flex items-center justify-center text-white shadow-lg shadow-cyan-500/25 group-hover:scale-105 transition-transform">
                         <!-- Cargo Vessel Anchor SVG Icon -->
@@ -405,7 +405,7 @@
     <!-- Main App Content (Header + Scrollable Body) -->
     <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
         <!-- Modern SaaS Top Header Bar -->
-        <header class="h-18 bg-[#0a1120] border-b border-slate-800/80 px-6 flex items-center justify-between shrink-0 shadow-xs z-30" style="background-color: #0a1120 !important;">
+        <header class="h-18 bg-[#121e36] border-b border-slate-700/60 px-6 flex items-center justify-between shrink-0 shadow-xs z-30" style="background-color: #121e36 !important; border-color: #273854 !important;">
             <!-- Global Search Bar -->
             <div class="flex-1 max-w-lg">
                 <div class="relative">
@@ -416,7 +416,7 @@
                     </div>
                     <input type="text"
                            placeholder="Cari nomor resi (CT-...), kontainer (MSKU-...), atau nama kapal (IMO)..."
-                           class="w-full pl-10 pr-4 py-2 bg-[#0e182e] border border-slate-700/70 rounded-xl text-xs focus:bg-[#111e38] focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition outline-hidden text-slate-200 placeholder-slate-500">
+                           class="w-full pl-10 pr-4 py-2 bg-[#0d172c] border border-slate-700/70 rounded-xl text-xs focus:bg-[#15223c] focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition outline-hidden text-slate-200 placeholder-slate-400">
                 </div>
             </div>
 
@@ -438,7 +438,7 @@
 
                 <!-- Direct Quick Action: Track Map -->
                 <a href="{{ route('tracking.map') }}"
-                   class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#132238] hover:bg-[#1a2e4a] text-cyan-300 font-bold text-xs border border-cyan-700/50 transition">
+                   class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#172542] hover:bg-[#1e3052] text-cyan-300 font-bold text-xs border border-cyan-700/50 transition">
                     <span>🗺️</span>
                     <span>Peta Laut Global</span>
                 </a>
@@ -461,8 +461,8 @@
                         </button>
 
                         <!-- Notification Dropdown Menu -->
-                        <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-[#0d172a] border border-slate-700/80 rounded-2xl shadow-2xl z-50 overflow-hidden">
-                            <div class="p-3.5 bg-[#091120] border-b border-slate-800 flex items-center justify-between">
+                        <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-[#15223c] border border-slate-700/80 rounded-2xl shadow-2xl z-50 overflow-hidden">
+                            <div class="p-3.5 bg-[#111c33] border-b border-slate-700/80 flex items-center justify-between">
                                 <div class="flex items-center gap-2">
                                     <span class="font-bold text-xs text-white">Notifikasi Sistem</span>
                                     @if($unreadNotificationsCount > 0)
@@ -500,7 +500,7 @@
                                 @endforelse
                             </div>
 
-                            <a href="{{ route('notifications.index') }}" class="block p-3 text-center bg-[#091120] hover:bg-slate-800 text-xs font-bold text-cyan-400 border-t border-slate-800 transition">
+                            <a href="{{ route('notifications.index') }}" class="block p-3 text-center bg-[#111c33] hover:bg-slate-800 text-xs font-bold text-cyan-400 border-t border-slate-700/80 transition">
                                 Buka Pusat Notifikasi Lengkap &rarr;
                             </a>
                         </div>
@@ -530,7 +530,7 @@
         </header>
 
         <!-- Dynamic Main Scrollable Workspace -->
-        <main class="flex-1 overflow-y-auto p-6 lg:p-8 space-y-6 bg-[#070e1b]" style="background-color: #070e1b !important;">
+        <main class="flex-1 overflow-y-auto p-6 lg:p-8 space-y-6 bg-[#0b1326]" style="background-color: #0b1326 !important;">
             @if(session('info'))
                 <div class="p-3.5 rounded-2xl bg-cyan-950/80 border border-cyan-800 text-cyan-200 text-xs font-bold flex items-center gap-2">
                     <span>ℹ️</span>
