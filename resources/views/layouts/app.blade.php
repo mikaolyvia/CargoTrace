@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="id" class="h-full bg-slate-50">
+<html lang="id" class="h-full bg-[#070e1b] text-slate-100" style="background-color: #070e1b !important;">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $title ?? 'CargoTrace - Global Maritime Visibility & Automated Tracking' }}</title>
+    <title>{{ $title ?? 'CARGORA - Maritime SaaS & Global Fleet Visibility' }}</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,7 +25,9 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <style>
-        body {
+        html, body {
+            background-color: #070e1b !important;
+            color: #f1f5f9 !important;
             font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
         }
         .sidebar-scroll::-webkit-scrollbar {
@@ -66,12 +68,12 @@
     </style>
 </head>
 
-<body class="h-full flex overflow-hidden text-slate-100 bg-[#070e1b]">
+<body class="h-full flex overflow-hidden text-slate-100 bg-[#070e1b]" style="background-color: #070e1b !important;">
     <!-- Left Maritime SaaS Sidebar Navigation -->
-    <aside class="w-64 bg-[#050914] text-slate-300 flex flex-col justify-between border-r border-slate-800/80 select-none z-40 shrink-0">
+    <aside class="w-64 bg-[#050914] text-slate-300 flex flex-col justify-between border-r border-slate-800/80 select-none z-40 shrink-0" style="background-color: #050914 !important;">
         <div>
             <!-- Maritime Brand Header -->
-            <div class="h-18 px-5 flex items-center justify-between border-b border-slate-800/80 bg-[#070d18]">
+            <div class="h-18 px-5 flex items-center justify-between border-b border-slate-800/80 bg-[#070d18]" style="background-color: #070d18 !important;">
                 <a href="{{ route('dashboard') }}" class="flex items-center gap-3 group">
                     <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-600 to-blue-600 flex items-center justify-center text-white shadow-lg shadow-cyan-500/25 group-hover:scale-105 transition-transform">
                         <!-- Cargo Vessel Anchor SVG Icon -->
@@ -403,7 +405,7 @@
     <!-- Main App Content (Header + Scrollable Body) -->
     <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
         <!-- Modern SaaS Top Header Bar -->
-        <header class="h-18 bg-[#0a1120] border-b border-slate-800/80 px-6 flex items-center justify-between shrink-0 shadow-xs z-30">
+        <header class="h-18 bg-[#0a1120] border-b border-slate-800/80 px-6 flex items-center justify-between shrink-0 shadow-xs z-30" style="background-color: #0a1120 !important;">
             <!-- Global Search Bar -->
             <div class="flex-1 max-w-lg">
                 <div class="relative">
@@ -528,7 +530,7 @@
         </header>
 
         <!-- Dynamic Main Scrollable Workspace -->
-        <main class="flex-1 overflow-y-auto p-6 lg:p-8 space-y-6 bg-[#070e1b]">
+        <main class="flex-1 overflow-y-auto p-6 lg:p-8 space-y-6 bg-[#070e1b]" style="background-color: #070e1b !important;">
             @if(session('info'))
                 <div class="p-3.5 rounded-2xl bg-cyan-950/80 border border-cyan-800 text-cyan-200 text-xs font-bold flex items-center gap-2">
                     <span>ℹ️</span>

@@ -9,3 +9,32 @@
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
+
+/* CARGORA Dark Maritime Theme Presets */
+html, body {
+    background-color: #070e1b !important;
+    color: #f1f5f9 !important;
+}
+
+.cargora-dark-bg {
+    background-color: #070e1b !important;
+}
+
+.cargora-sidebar-bg {
+    background-color: #050914 !important;
+}
+
+.cargora-header-bg {
+    background-color: #0a1120 !important;
+}
+
+.cargora-card-bg {
+    background-color: #0c1629 !important;
+    border-color: #1e293b !important;
+}
+
+.cargora-subcard-bg {
+    background-color: #081020 !important;
+    border-color: #1e293b !important;
+}
+

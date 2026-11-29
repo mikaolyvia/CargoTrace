@@ -11,15 +11,15 @@
 </div>
 
 <!-- Hero Ocean Container Ship Banner -->
-<div class="relative rounded-3xl overflow-hidden border border-slate-800/80 shadow-2xl bg-[#081222] min-h-[220px] flex flex-col justify-between p-6 sm:p-8 group">
+<div class="relative rounded-3xl overflow-hidden border border-slate-800/80 shadow-2xl bg-[#081222] min-h-[220px] flex flex-col justify-between p-6 sm:p-8 group" style="background-color: #081222 !important; border: 1px solid #1e293b !important;">
     <!-- Real Container Vessel Sailing Ocean Background Image -->
     <div class="absolute inset-0 z-0 bg-cover bg-center transition-transform duration-1000 group-hover:scale-105"
-         style="background-image: url('https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=2000&q=80');">
+         style="background-image: url('{{ asset('images/cargo-ship-hero.jpg') }}'); background-position: center right; background-size: cover;">
     </div>
 
     <!-- Oceanic Gradient Dark Overlays for High Contrast Text Readability -->
-    <div class="absolute inset-0 z-1 bg-gradient-to-r from-[#070e1b] via-[#070e1b]/85 to-transparent"></div>
-    <div class="absolute inset-0 z-1 bg-gradient-to-t from-[#070e1b] via-transparent to-transparent"></div>
+    <div class="absolute inset-0 z-1" style="background: linear-gradient(90deg, rgba(7, 14, 27, 0.95) 0%, rgba(7, 14, 27, 0.8) 45%, rgba(7, 14, 27, 0.2) 100%);"></div>
+    <div class="absolute inset-0 z-1" style="background: linear-gradient(0deg, rgba(7, 14, 27, 0.85) 0%, transparent 60%);"></div>
 
     <!-- AIS Satellite & Vector Radar Overlays -->
     <div class="absolute right-10 top-6 bottom-6 w-96 hidden lg:block z-1 pointer-events-none opacity-40">
@@ -80,7 +80,7 @@
 </div>
 
 <!-- Role Data Isolation & Privacy Information Banner -->
-<div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-[#111e3b] via-[#0d182e] to-[#0a1224] border border-cyan-900/40 text-white shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-[#111e3b] via-[#0d182e] to-[#0a1224] border border-cyan-900/40 text-white shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4" style="background: linear-gradient(135deg, #111e3b 0%, #0d182e 50%, #0a1224 100%) !important; border: 1px solid rgba(6, 182, 212, 0.25) !important;">
     <div class="flex items-center gap-3.5">
         <div class="w-10 h-10 rounded-xl bg-blue-500/20 text-cyan-400 border border-blue-400/30 flex items-center justify-center font-bold text-lg shrink-0">
             @if(Auth::check() && Auth::user()->isCustomer()) 👤 @elseif(Auth::check() && Auth::user()->isOperator()) 🚢 @else 🛡️ @endif
@@ -114,7 +114,7 @@
 </div>
 
 <!-- Multi-Currency Valuation Banner with 3D Cargo Ship & World Map -->
-<div class="relative overflow-hidden p-5 sm:p-6 rounded-2xl bg-[#0c1629] border border-slate-800/90 shadow-xl flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+<div class="relative overflow-hidden p-5 sm:p-6 rounded-2xl bg-[#0c1629] border border-slate-800/90 shadow-xl flex flex-col lg:flex-row lg:items-center justify-between gap-5" style="background-color: #0c1629 !important; border: 1px solid #1e293b !important;">
     <!-- Subtle World Map Silhouette SVG in Background -->
     <div class="absolute -right-10 -bottom-10 w-96 h-48 opacity-5 pointer-events-none">
         <svg viewBox="0 0 1000 500" class="w-full h-full fill-white">
@@ -147,15 +147,15 @@
 
     <!-- Currency Pills -->
     <div class="flex flex-wrap items-center gap-3 relative z-10">
-        <div class="px-3.5 py-2 rounded-xl bg-slate-800/90 border border-slate-700 text-xs shadow-xs">
+        <div class="px-3.5 py-2 rounded-xl bg-slate-800/90 border border-slate-700 text-xs shadow-xs" style="background-color: #1e293b !important; border: 1px solid #334155 !important;">
             <span class="text-slate-400 font-semibold mr-1.5">USD:</span>
             <span class="font-mono font-black text-white text-sm">{{ $metrics['summary']['formatted_valuation_usd'] ?? '$ 0.00' }}</span>
         </div>
-        <div class="px-3.5 py-2 rounded-xl bg-cyan-950/70 border border-cyan-800/80 text-xs shadow-xs">
+        <div class="px-3.5 py-2 rounded-xl bg-cyan-950/70 border border-cyan-800/80 text-xs shadow-xs" style="background-color: #082f49 !important; border: 1px solid #0369a1 !important;">
             <span class="text-cyan-400 font-semibold mr-1.5">Ekuivalen IDR:</span>
             <span class="font-mono font-black text-cyan-300 text-sm">{{ $metrics['summary']['formatted_valuation_idr'] ?? 'Rp 0' }}</span>
         </div>
-        <div class="px-3.5 py-2 rounded-xl bg-blue-950/70 border border-blue-800/80 text-xs shadow-xs">
+        <div class="px-3.5 py-2 rounded-xl bg-blue-950/70 border border-blue-800/80 text-xs shadow-xs" style="background-color: #172554 !important; border: 1px solid #1d4ed8 !important;">
             <span class="text-blue-400 font-semibold mr-1.5">Ekuivalen EUR:</span>
             <span class="font-mono font-black text-blue-300 text-sm">{{ $metrics['summary']['formatted_valuation_eur'] ?? '€ 0.00' }}</span>
         </div>
@@ -165,7 +165,7 @@
 <!-- 5 Maritime KPI Metric Cards with Glowing Waves -->
 <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
     <!-- Card 1: Total Kontainer -->
-    <div class="bg-[#0c1629] p-5 rounded-2xl border border-slate-800/90 shadow-lg hover:border-cyan-500/40 transition group relative overflow-hidden flex flex-col justify-between">
+    <div class="bg-[#0c1629] p-5 rounded-2xl border border-slate-800/90 shadow-lg hover:border-cyan-500/40 transition group relative overflow-hidden flex flex-col justify-between" style="background-color: #0c1629 !important; border: 1px solid #1e293b !important;">
         <div class="flex items-center justify-between text-slate-400 mb-2">
             <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Kontainer <span class="text-[10px] text-slate-500 font-normal font-mono">(Total Shipments)</span></span>
             <div class="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-400 border border-blue-500/20 flex items-center justify-center font-bold text-sm group-hover:scale-110 transition">
@@ -184,7 +184,7 @@
     </div>
 
     <!-- Card 2: Dalam Pelayaran -->
-    <div class="bg-[#0c1629] p-5 rounded-2xl border border-slate-800/90 shadow-lg hover:border-amber-500/40 transition group relative overflow-hidden flex flex-col justify-between">
+    <div class="bg-[#0c1629] p-5 rounded-2xl border border-slate-800/90 shadow-lg hover:border-amber-500/40 transition group relative overflow-hidden flex flex-col justify-between" style="background-color: #0c1629 !important; border: 1px solid #1e293b !important;">
         <div class="flex items-center justify-between text-slate-400 mb-2">
             <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Dalam Pelayaran</span>
             <div class="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/20 flex items-center justify-center font-bold text-sm group-hover:scale-110 transition">
@@ -203,7 +203,7 @@
     </div>
 
     <!-- Card 3: Delivered -->
-    <div class="bg-[#0c1629] p-5 rounded-2xl border border-slate-800/90 shadow-lg hover:border-emerald-500/40 transition group relative overflow-hidden flex flex-col justify-between">
+    <div class="bg-[#0c1629] p-5 rounded-2xl border border-slate-800/90 shadow-lg hover:border-emerald-500/40 transition group relative overflow-hidden flex flex-col justify-between" style="background-color: #0c1629 !important; border: 1px solid #1e293b !important;">
         <div class="flex items-center justify-between text-slate-400 mb-2">
             <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Delivered</span>
             <div class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center font-bold text-sm group-hover:scale-110 transition">
@@ -222,7 +222,7 @@
     </div>
 
     <!-- Card 4: Delayed (Terlambat) -->
-    <div class="bg-[#0c1629] p-5 rounded-2xl border border-slate-800/90 shadow-lg hover:border-rose-500/40 transition group relative overflow-hidden flex flex-col justify-between">
+    <div class="bg-[#0c1629] p-5 rounded-2xl border border-slate-800/90 shadow-lg hover:border-rose-500/40 transition group relative overflow-hidden flex flex-col justify-between" style="background-color: #0c1629 !important; border: 1px solid #1e293b !important;">
         <div class="flex items-center justify-between text-slate-400 mb-2">
             <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Delayed (Terlambat)</span>
             <div class="w-8 h-8 rounded-lg bg-rose-500/10 text-rose-400 border border-rose-500/20 flex items-center justify-center font-bold text-sm group-hover:scale-110 transition">
@@ -241,7 +241,7 @@
     </div>
 
     <!-- Card 5: Open Exceptions -->
-    <div class="bg-[#0c1629] p-5 rounded-2xl border border-slate-800/90 shadow-lg hover:border-purple-500/40 transition group relative overflow-hidden flex flex-col justify-between">
+    <div class="bg-[#0c1629] p-5 rounded-2xl border border-slate-800/90 shadow-lg hover:border-purple-500/40 transition group relative overflow-hidden flex flex-col justify-between" style="background-color: #0c1629 !important; border: 1px solid #1e293b !important;">
         <div class="flex items-center justify-between text-slate-400 mb-2">
             <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Open Exceptions</span>
             <div class="w-8 h-8 rounded-lg bg-purple-500/10 text-purple-400 border border-purple-500/20 flex items-center justify-center font-bold text-sm group-hover:scale-110 transition">
@@ -340,7 +340,7 @@
 <!-- Charts Row: Status Doughnut & Carrier Distribution (Chart.js Data Visualization) -->
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
     <!-- Status Distribution Doughnut Chart with Legend -->
-    <div class="bg-[#0c1629] p-6 rounded-2xl border border-slate-800/90 shadow-xl flex flex-col justify-between">
+    <div class="bg-[#0c1629] p-6 rounded-2xl border border-slate-800/90 shadow-xl flex flex-col justify-between" style="background-color: #0c1629 !important; border: 1px solid #1e293b !important;">
         <div>
             <div class="flex items-center justify-between mb-2">
                 <h3 class="text-sm font-extrabold text-white tracking-tight">Distribusi Status Pengiriman</h3>
@@ -375,7 +375,7 @@
     </div>
 
     <!-- Carrier Distribution Bar Chart -->
-    <div class="bg-[#0c1629] p-6 rounded-2xl border border-slate-800/90 shadow-xl lg:col-span-2 flex flex-col justify-between">
+    <div class="bg-[#0c1629] p-6 rounded-2xl border border-slate-800/90 shadow-xl lg:col-span-2 flex flex-col justify-between" style="background-color: #0c1629 !important; border: 1px solid #1e293b !important;">
         <div>
             <div class="flex items-center justify-between mb-4">
                 <h3 class="text-sm font-extrabold text-white tracking-tight">Beban Muatan Ocean Carrier</h3>
@@ -393,7 +393,7 @@
 </div>
 
 <!-- Active Ocean Shipments Table with Server-Side Search & Multi-Criteria Filters -->
-<div id="shipments-table" class="bg-[#0c1629] rounded-2xl border border-slate-800/90 shadow-xl overflow-hidden">
+<div id="shipments-table" class="bg-[#0c1629] rounded-2xl border border-slate-800/90 shadow-xl overflow-hidden" style="background-color: #0c1629 !important; border: 1px solid #1e293b !important;">
     <div class="p-6 border-b border-slate-800 flex flex-col gap-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
@@ -417,7 +417,7 @@
         </div>
 
         <!-- Filter Bar Form -->
-        <form method="GET" action="{{ route('dashboard') }}" class="bg-[#081020] p-4 rounded-xl border border-slate-800 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 text-xs text-slate-200">
+        <form method="GET" action="{{ route('dashboard') }}" class="bg-[#081020] p-4 rounded-xl border border-slate-800 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 text-xs text-slate-200" style="background-color: #081020 !important; border: 1px solid #1e293b !important;">
             <!-- Keyword Search -->
             <div>
                 <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Cari Resi / Kontainer / Kargo</label>
