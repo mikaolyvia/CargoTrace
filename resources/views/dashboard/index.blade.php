@@ -11,15 +11,18 @@
 </div>
 
 <!-- Hero Ocean Container Ship Banner -->
-<div class="relative rounded-3xl overflow-hidden border border-slate-800/80 shadow-2xl bg-[#081222] min-h-[220px] flex flex-col justify-between p-6 sm:p-8 group" style="background-color: #081222 !important; border: 1px solid #1e293b !important;">
-    <!-- Real Container Vessel Sailing Ocean Background Image (User Uploaded Vessel) -->
-    <div class="absolute inset-0 z-0 bg-cover transition-transform duration-1000 group-hover:scale-105"
-         style="background-image: url('{{ asset('images/cargo-ship-hero.jpg') }}?v={{ file_exists(public_path('images/cargo-ship-hero.jpg')) ? filemtime(public_path('images/cargo-ship-hero.jpg')) : 1 }}'); background-position: 65% center; background-size: cover;">
+<div class="relative rounded-3xl overflow-hidden border border-slate-800/80 shadow-2xl bg-[#081222] min-h-[240px] flex flex-col justify-between p-6 sm:p-8 group" style="background-color: #081222 !important; border: 1px solid #1e293b !important;">
+    <!-- Real Container Vessel Sailing Ocean (Zoomed-Out Wide Angle View matching Reference) -->
+    <div class="absolute right-0 top-0 bottom-0 w-full md:w-3/4 lg:w-2/3 z-0 pointer-events-none overflow-hidden flex items-center justify-end">
+        <img src="{{ asset('images/cargo-ship-hero.jpg') }}?v={{ file_exists(public_path('images/cargo-ship-hero.jpg')) ? filemtime(public_path('images/cargo-ship-hero.jpg')) : 1 }}"
+             alt="Ocean Container Ship"
+             class="w-full h-full object-cover object-right md:object-contain md:object-right transition-transform duration-1000 group-hover:scale-105"
+             style="filter: brightness(0.95);">
     </div>
 
     <!-- Oceanic Gradient Dark Overlays for High Contrast Text Readability -->
-    <div class="absolute inset-0 z-1" style="background: linear-gradient(90deg, rgba(7, 14, 27, 0.95) 0%, rgba(7, 14, 27, 0.8) 45%, rgba(7, 14, 27, 0.2) 100%);"></div>
-    <div class="absolute inset-0 z-1" style="background: linear-gradient(0deg, rgba(7, 14, 27, 0.85) 0%, transparent 60%);"></div>
+    <div class="absolute inset-0 z-1" style="background: linear-gradient(90deg, #070e1b 0%, rgba(7, 14, 27, 0.94) 38%, rgba(7, 14, 27, 0.5) 65%, transparent 100%);"></div>
+    <div class="absolute inset-0 z-1" style="background: linear-gradient(0deg, rgba(7, 14, 27, 0.8) 0%, transparent 60%);"></div>
 
     <!-- AIS Satellite & Vector Radar Overlays -->
     <div class="absolute right-10 top-6 bottom-6 w-96 hidden lg:block z-1 pointer-events-none opacity-40">
@@ -123,21 +126,15 @@
     </div>
 
     <div class="flex items-center gap-4 relative z-10">
-        <!-- 3D Isometric Container Ship Illustration -->
-        <div class="w-16 h-14 rounded-2xl bg-gradient-to-tr from-cyan-950 to-blue-900 border border-cyan-700/50 flex items-center justify-center shrink-0 shadow-inner group">
-            <svg class="w-10 h-10 text-cyan-400" viewBox="0 0 64 64" fill="none">
-                <!-- Ship Hull -->
-                <path d="M8 38 L20 52 L48 52 L58 38 Z" fill="#1e3a8a" stroke="#38bdf8" stroke-width="1.5"/>
-                <!-- Container Stacks -->
-                <rect x="18" y="26" width="10" height="12" fill="#ef4444" rx="1" stroke="#fca5a5" stroke-width="0.5"/>
-                <rect x="28" y="26" width="10" height="12" fill="#3b82f6" rx="1" stroke="#93c5fd" stroke-width="0.5"/>
-                <rect x="38" y="26" width="10" height="12" fill="#10b981" rx="1" stroke="#6ee7b7" stroke-width="0.5"/>
-                <rect x="23" y="15" width="10" height="11" fill="#f59e0b" rx="1" stroke="#fcd34d" stroke-width="0.5"/>
-                <rect x="33" y="15" width="10" height="11" fill="#8b5cf6" rx="1" stroke="#c4b5fd" stroke-width="0.5"/>
-                <!-- Bridge -->
-                <path d="M48 20 L52 20 L52 38 L48 38 Z" fill="#64748b"/>
-                <rect x="49" y="22" width="2" height="2" fill="#38bdf8"/>
-            </svg>
+        <!-- Container Ship Image Graphic for Valuation Card -->
+        <div class="relative w-20 h-16 sm:w-24 sm:h-16 rounded-2xl overflow-hidden border border-cyan-500/50 shadow-lg shadow-cyan-500/25 shrink-0 group" style="background-color: #070e1b;">
+            <img src="{{ asset('images/cargo-ship-hero.jpg') }}?v={{ file_exists(public_path('images/cargo-ship-hero.jpg')) ? filemtime(public_path('images/cargo-ship-hero.jpg')) : 1 }}" 
+                 alt="Container Vessel Valuation" 
+                 class="w-full h-full object-cover object-center group-hover:scale-110 transition-transform duration-500">
+            <div class="absolute inset-0 bg-gradient-to-t from-[#0c1629]/80 via-transparent to-transparent"></div>
+            <span class="absolute bottom-1 right-1 text-[8px] font-black font-mono text-cyan-300 bg-[#070e1b]/90 border border-cyan-500/40 px-1 py-0.2 rounded flex items-center gap-0.5">
+                <span>🚢</span> AIS
+            </span>
         </div>
         <div>
             <h3 class="text-xs font-black uppercase tracking-wider text-white">Total Valuasi Kargo Maritim yang Sedang Berlayar</h3>
@@ -901,6 +898,13 @@
                             <option value="{{ $c->id }}">{{ $c->name }} ({{ $c->email }})</option>
                         @endforeach
                     </select>
+                </div>
+
+                <!-- Customer Phone -->
+                <div>
+                    <label class="block font-bold text-slate-300 mb-1">No. Telepon / Hotline PT Pengirim</label>
+                    <input type="text" name="customer_phone" placeholder="Contoh: +62 811-9876-5432"
+                           class="w-full px-3 py-2 rounded-xl border border-slate-700 bg-[#081020] font-medium text-white focus:ring-2 focus:ring-cyan-500 focus:outline-none">
                 </div>
 
                 <!-- Carrier -->

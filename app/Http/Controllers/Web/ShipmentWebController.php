@@ -42,6 +42,7 @@ class ShipmentWebController extends Controller
             'quantity' => ['required', 'integer', 'min:1'],
             'weight_kg' => ['required', 'numeric', 'min:0.1'],
             'declared_value' => ['nullable', 'numeric', 'min:0'],
+            'customer_phone' => ['nullable', 'string', 'max:50'],
         ]);
 
         $payload = [
@@ -63,6 +64,10 @@ class ShipmentWebController extends Controller
 
         try {
             $shipment = $this->shipmentService->createShipment($payload, $user);
+
+            if (! empty($validated['customer_phone'])) {
+                User::where('id', $validated['customer_id'])->update(['phone' => $validated['customer_phone']]);
+            }
 
             if (! empty($validated['declared_value'])) {
                 $shipment->update(['total_declared_value' => (float) $validated['declared_value']]);
