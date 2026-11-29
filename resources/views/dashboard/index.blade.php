@@ -12,9 +12,9 @@
 
 <!-- Hero Ocean Container Ship Banner -->
 <div class="relative rounded-3xl overflow-hidden border border-slate-800/80 shadow-2xl bg-[#081222] min-h-[220px] flex flex-col justify-between p-6 sm:p-8 group" style="background-color: #081222 !important; border: 1px solid #1e293b !important;">
-    <!-- Real Container Vessel Sailing Ocean Background Image -->
-    <div class="absolute inset-0 z-0 bg-cover bg-center transition-transform duration-1000 group-hover:scale-105"
-         style="background-image: url('{{ asset('images/cargo-ship-hero.jpg') }}'); background-position: center right; background-size: cover;">
+    <!-- Real Container Vessel Sailing Ocean Background Image (User Uploaded Vessel) -->
+    <div class="absolute inset-0 z-0 bg-cover transition-transform duration-1000 group-hover:scale-105"
+         style="background-image: url('{{ asset('images/cargo-ship-hero.jpg') }}?v={{ file_exists(public_path('images/cargo-ship-hero.jpg')) ? filemtime(public_path('images/cargo-ship-hero.jpg')) : 1 }}'); background-position: 65% center; background-size: cover;">
     </div>
 
     <!-- Oceanic Gradient Dark Overlays for High Contrast Text Readability -->
