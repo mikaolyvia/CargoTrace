@@ -37,4 +37,26 @@ class CarrierController extends Controller
 
         return CarrierResource::collection($carriers);
     }
+
+    /**
+     * Store a newly created carrier.
+     */
+    public function store(Request $request): \Illuminate\Http\JsonResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'code' => ['required', 'string', 'max:10', 'unique:carriers,code'],
+            'is_active' => ['nullable', 'boolean'],
+        ]);
+
+        $carrier = Carrier::create([
+            'name' => $validated['name'],
+            'code' => strtoupper($validated['code']),
+            'is_active' => $validated['is_active'] ?? true,
+        ]);
+
+        return (new CarrierResource($carrier))
+            ->response()
+            ->setStatusCode(201);
+    }
 }

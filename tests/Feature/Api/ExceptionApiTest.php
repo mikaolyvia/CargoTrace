@@ -195,4 +195,43 @@ class ExceptionApiTest extends TestCase
         $this->assertEquals(ShipmentException::STATUS_RESOLVED, $resolvedException->status);
         $this->assertEquals('Sea conditions improved.', $resolvedException->resolution_notes);
     }
+
+    public function test_operator_can_patch_exception_and_customer_is_forbidden(): void
+    {
+        $exception = ShipmentException::create([
+            'shipment_id' => $this->shipment->id,
+            'exception_type' => 'WEATHER_DELAY',
+            'severity' => 'MEDIUM',
+            'status' => ShipmentException::STATUS_OPEN,
+            'impact_hours' => 4.0,
+            'description' => 'Rough sea delay.',
+            'detected_at' => now(),
+            'reported_by' => $this->operator->id,
+        ]);
+
+        // Customer cannot patch exception
+        $customerResp = $this->actingAs($this->customerA, 'sanctum')
+            ->patchJson("/api/exceptions/{$exception->id}", [
+                'severity' => 'HIGH',
+            ]);
+        $customerResp->assertStatus(403);
+
+        // Operator can patch exception
+        $operatorResp = $this->actingAs($this->operator, 'sanctum')
+            ->patchJson("/api/exceptions/{$exception->id}", [
+                'severity' => 'HIGH',
+                'notes' => 'Monitoring storm movement.',
+                'status' => 'INVESTIGATING',
+            ]);
+
+        $operatorResp->assertStatus(200)
+            ->assertJsonPath('data.status', 'INVESTIGATING')
+            ->assertJsonPath('data.severity', 'HIGH');
+
+        $this->assertDatabaseHas('shipment_exceptions', [
+            'id' => $exception->id,
+            'status' => 'INVESTIGATING',
+            'severity' => 'HIGH',
+        ]);
+    }
 }

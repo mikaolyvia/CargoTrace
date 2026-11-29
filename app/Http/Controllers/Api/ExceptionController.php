@@ -108,4 +108,50 @@ class ExceptionController extends Controller
 
         return new ShipmentExceptionResource($resolved);
     }
+
+    /**
+     * General PATCH update for an exception (status, severity, notes, resolution).
+     */
+    public function update(Request $request, ShipmentException $exception): ShipmentExceptionResource|JsonResponse
+    {
+        Gate::authorize('investigate', $exception);
+
+        $validated = $request->validate([
+            'status' => ['nullable', 'string', 'in:OPEN,INVESTIGATING,RESOLVED'],
+            'notes' => ['nullable', 'string', 'max:1000'],
+            'resolution_notes' => ['nullable', 'string', 'max:1000'],
+            'severity' => ['nullable', 'string', 'in:LOW,MEDIUM,HIGH,CRITICAL'],
+            'impact_hours' => ['nullable', 'numeric', 'min:0'],
+            'description' => ['nullable', 'string', 'max:1000'],
+            'eta_correction_hours' => ['nullable', 'numeric'],
+        ]);
+
+        $updated = $exception;
+
+        if (isset($validated['severity']) || isset($validated['description']) || isset($validated['impact_hours'])) {
+            $updated = $this->exceptionService->updateException($updated, $validated, $request->user());
+        }
+
+        if (($validated['status'] ?? null) === 'RESOLVED') {
+            Gate::authorize('resolve', $updated);
+            $updated = $this->exceptionService->resolveException(
+                $updated,
+                [
+                    'resolution_notes' => $validated['resolution_notes'] ?? $validated['notes'] ?? 'Resolved via API',
+                    'eta_correction_hours' => $validated['eta_correction_hours'] ?? 0,
+                ],
+                $request->user()
+            );
+        } elseif (($validated['status'] ?? null) === 'INVESTIGATING') {
+            $updated = $this->exceptionService->investigateException(
+                $updated,
+                $request->user(),
+                $validated['notes'] ?? $validated['resolution_notes'] ?? null
+            );
+        }
+
+        $updated->load(['shipment', 'reporter', 'resolver', 'trackingEvent']);
+
+        return new ShipmentExceptionResource($updated);
+    }
 }

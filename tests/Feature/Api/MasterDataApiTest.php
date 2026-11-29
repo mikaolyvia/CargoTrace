@@ -90,4 +90,56 @@ class MasterDataApiTest extends TestCase
         $emptyResponse->assertStatus(200)
             ->assertJsonPath('meta.total', 0);
     }
+
+    public function test_operator_or_admin_can_create_carrier_and_customer_is_forbidden(): void
+    {
+        $operator = User::factory()->create(['role' => 'OPERATOR']);
+
+        // Customer forbidden
+        $this->actingAs($this->customer, 'sanctum')
+            ->postJson('/api/carriers', ['name' => 'CMA CGM', 'code' => 'CMA'])
+            ->assertStatus(403);
+
+        // Operator succeeds (201)
+        $response = $this->actingAs($operator, 'sanctum')
+            ->postJson('/api/carriers', ['name' => 'CMA CGM', 'code' => 'CMA', 'is_active' => true]);
+
+        $response->assertStatus(201)
+            ->assertJsonPath('data.code', 'CMA')
+            ->assertJsonPath('data.name', 'CMA CGM');
+
+        $this->assertDatabaseHas('carriers', ['code' => 'CMA']);
+    }
+
+    public function test_operator_or_admin_can_create_location_and_customer_is_forbidden(): void
+    {
+        $operator = User::factory()->create(['role' => 'OPERATOR']);
+
+        $locationPayload = [
+            'name' => 'Port of Belawan',
+            'code' => 'IDBLW',
+            'type' => 'PORT',
+            'city' => 'Medan',
+            'country' => 'ID',
+            'latitude' => 3.7833,
+            'longitude' => 98.6833,
+            'currency_code' => 'IDR',
+            'currency_symbol' => 'Rp',
+        ];
+
+        // Customer forbidden
+        $this->actingAs($this->customer, 'sanctum')
+            ->postJson('/api/locations', $locationPayload)
+            ->assertStatus(403);
+
+        // Operator succeeds (201)
+        $response = $this->actingAs($operator, 'sanctum')
+            ->postJson('/api/locations', $locationPayload);
+
+        $response->assertStatus(201)
+            ->assertJsonPath('data.code', 'IDBLW')
+            ->assertJsonPath('data.name', 'Port of Belawan');
+
+        $this->assertDatabaseHas('locations', ['code' => 'IDBLW']);
+    }
 }

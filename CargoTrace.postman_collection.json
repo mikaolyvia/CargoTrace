@@ -458,6 +458,36 @@
           }
         },
         {
+          "name": "Update Exception (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"INVESTIGATING\",\n  \"severity\": \"HIGH\",\n  \"notes\": \"Weather monitoring indicates sustained gale force winds.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/exceptions/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["exceptions", "1"]
+            },
+            "description": "General update for operational exception status, severity, or notes."
+          }
+        },
+        {
           "name": "Resolve Exception",
           "request": {
             "method": "PATCH",
@@ -515,6 +545,36 @@
           }
         },
         {
+          "name": "Create New Carrier (Admin/Operator)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Hapag-Lloyd AG\",\n  \"code\": \"HAPAG\",\n  \"is_active\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/carriers",
+              "host": ["{{baseUrl}}"],
+              "path": ["carriers"]
+            },
+            "description": "Creates a new carrier record. Requires Admin or Operator role."
+          }
+        },
+        {
           "name": "List Global Ports & Locations (50 Ports)",
           "request": {
             "method": "GET",
@@ -534,6 +594,36 @@
               "path": ["locations"]
             },
             "description": "Lists 50 world premier container ports with UN/LOCODE and GPS coordinates."
+          }
+        },
+        {
+          "name": "Create New Port / Location (Admin/Operator)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Pelabuhan Belawan Medan\",\n  \"code\": \"IDBLW\",\n  \"type\": \"PORT\",\n  \"city\": \"Medan\",\n  \"country\": \"Indonesia\",\n  \"latitude\": 3.7842,\n  \"longitude\": 98.6853,\n  \"currency_code\": \"IDR\",\n  \"currency_symbol\": \"Rp\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/locations",
+              "host": ["{{baseUrl}}"],
+              "path": ["locations"]
+            },
+            "description": "Creates a new maritime port or logistics location. Requires Admin or Operator role."
           }
         },
         {

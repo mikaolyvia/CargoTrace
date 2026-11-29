@@ -33,9 +33,15 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('api.logout');
     Route::get('/user', [AuthController::class, 'user'])->name('api.user');
 
-    // Master Data (Read-only for authenticated roles)
+    // Master Data (Read-only for customer, manageable by Admin/Operator)
     Route::get('/carriers', [CarrierController::class, 'index'])->name('api.carriers.index');
+    Route::post('/carriers', [CarrierController::class, 'store'])
+        ->middleware('role:ADMIN,OPERATOR')
+        ->name('api.carriers.store');
     Route::get('/locations', [LocationController::class, 'index'])->name('api.locations.index');
+    Route::post('/locations', [LocationController::class, 'store'])
+        ->middleware('role:ADMIN,OPERATOR')
+        ->name('api.locations.store');
     Route::get('/ports', [LocationController::class, 'index'])->name('api.ports.index');
     Route::get('/vessels', [VesselController::class, 'index'])->name('api.vessels.index');
     Route::get('/vessels/{vessel}', [VesselController::class, 'show'])->name('api.vessels.show');
@@ -73,6 +79,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/shipments/{shipment}/exceptions', [ExceptionController::class, 'store'])
         ->middleware('role:ADMIN,OPERATOR')
         ->name('api.exceptions.store');
+    Route::patch('/exceptions/{exception}', [ExceptionController::class, 'update'])
+        ->middleware('role:ADMIN,OPERATOR')
+        ->name('api.exceptions.update');
     Route::patch('/exceptions/{exception}/investigate', [ExceptionController::class, 'investigate'])
         ->middleware('role:ADMIN,OPERATOR')
         ->name('api.exceptions.investigate');
