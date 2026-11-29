@@ -40,6 +40,10 @@ class ShipmentSeeder extends Seeder
         $shanghaiPort = Location::where('code', 'CNSHA')->first();
         $hamburgPort = Location::where('code', 'DEHAM')->first();
         $tokyoPort = Location::where('code', 'JPTYO')->first();
+        $belawanPort = Location::where('code', 'IDBLW')->first() ?? $jakartaPort;
+        $surabayaPort = Location::where('code', 'IDSUB')->first() ?? $jakartaPort;
+        $makassarPort = Location::where('code', 'IDMAK')->first() ?? $singaporePort;
+        $batamPort = Location::where('code', 'IDBTM')->first() ?? $singaporePort;
 
         $shipmentsData = [
             // ================= CREATED (3 Shipments) =================
@@ -474,26 +478,26 @@ class ShipmentSeeder extends Seeder
                 ],
             ],
 
-            // ================= CREATED (2 Shipments) =================
+            // ================= IN_TRANSIT Domestic Indonesian Sea Corridors =================
             [
                 'number' => 'CT-20261109-0021',
                 'container' => 'MSKU-1029384',
                 'carrier' => $maersk,
                 'vessel' => $vesselMadrid,
-                'origin' => $jakartaPort,
-                'destination' => $rotterdamPort,
-                'cargo_type' => 'Custom Handcrafted Teak Furniture',
-                'status' => 'CREATED',
-                'expected_departure' => Carbon::now()->addDays(4),
-                'expected_arrival' => Carbon::now()->addDays(25),
-                'estimated_arrival' => Carbon::now()->addDays(25),
+                'origin' => $belawanPort,
+                'destination' => $jakartaPort,
+                'cargo_type' => 'Sumatra Specialty Green Coffee & Palm Derivatives',
+                'status' => 'IN_TRANSIT',
+                'expected_departure' => Carbon::now()->subDays(2),
+                'expected_arrival' => Carbon::now()->addDays(1),
+                'estimated_arrival' => Carbon::now()->addDays(1),
                 'actual_arrival' => null,
                 'is_delayed' => false,
                 'delay_hours' => 0.00,
                 'delay_severity' => 'NONE',
                 'currency' => 'USD',
                 'items' => [
-                    ['item_name' => 'Solid Teak Dining Table Sets', 'hs_code' => '9403.60.00', 'quantity' => 8, 'weight_kg' => 90.00, 'unit_price' => 1800.00, 'total_price' => 14400.00, 'l' => 200, 'w' => 100, 'h' => 75],
+                    ['item_name' => 'Grade 1 Arabica Gayo Coffee Beans', 'hs_code' => '0901.11.00', 'quantity' => 200, 'weight_kg' => 60.00, 'unit_price' => 420.00, 'total_price' => 84000.00, 'l' => 70, 'w' => 50, 'h' => 30],
                 ],
             ],
             [
@@ -501,20 +505,20 @@ class ShipmentSeeder extends Seeder
                 'container' => 'EGLV-7710293',
                 'carrier' => $evergreen,
                 'vessel' => $vesselGiven,
-                'origin' => $shanghaiPort,
-                'destination' => $hamburgPort,
-                'cargo_type' => 'Automotive Headlamp Assemblies',
-                'status' => 'CREATED',
-                'expected_departure' => Carbon::now()->addDays(5),
-                'expected_arrival' => Carbon::now()->addDays(24),
-                'estimated_arrival' => Carbon::now()->addDays(24),
+                'origin' => $jakartaPort,
+                'destination' => $surabayaPort,
+                'cargo_type' => 'Automotive Parts & Steel Coils',
+                'status' => 'IN_TRANSIT',
+                'expected_departure' => Carbon::now()->subDays(1),
+                'expected_arrival' => Carbon::now()->addHours(18),
+                'estimated_arrival' => Carbon::now()->addHours(18),
                 'actual_arrival' => null,
                 'is_delayed' => false,
                 'delay_hours' => 0.00,
                 'delay_severity' => 'NONE',
                 'currency' => 'USD',
                 'items' => [
-                    ['item_name' => 'Matrix Adaptive LED Projector Headlamps', 'hs_code' => '8512.20.00', 'quantity' => 100, 'weight_kg' => 4.50, 'unit_price' => 340.00, 'total_price' => 34000.00, 'l' => 50, 'w' => 35, 'h' => 30],
+                    ['item_name' => 'Cold Rolled Automotive Steel Sheets', 'hs_code' => '7209.16.00', 'quantity' => 10, 'weight_kg' => 2500.00, 'unit_price' => 3200.00, 'total_price' => 32000.00, 'l' => 150, 'w' => 150, 'h' => 100],
                 ],
             ],
 
@@ -544,21 +548,21 @@ class ShipmentSeeder extends Seeder
                 'number' => 'CT-20261109-0024',
                 'container' => 'MSKU-8829103',
                 'carrier' => $maersk,
-                'vessel' => $vesselMadrid,
-                'origin' => $jakartaPort,
-                'destination' => $tokyoPort,
-                'cargo_type' => 'Industrial Robotics Controllers',
+                'vessel' => $vesselMunich,
+                'origin' => $surabayaPort,
+                'destination' => $makassarPort,
+                'cargo_type' => 'Industrial Equipment & FMCG Distribution',
                 'status' => 'IN_TRANSIT',
-                'expected_departure' => Carbon::now()->subDays(3),
-                'expected_arrival' => Carbon::now()->addDays(7),
-                'estimated_arrival' => Carbon::now()->addDays(7)->addHours(10), // 10h delay (MEDIUM)
+                'expected_departure' => Carbon::now()->subDays(1),
+                'expected_arrival' => Carbon::now()->addDays(2),
+                'estimated_arrival' => Carbon::now()->addDays(2)->addHours(4), // 4h delay (LOW)
                 'actual_arrival' => null,
                 'is_delayed' => true,
-                'delay_hours' => 10.00,
-                'delay_severity' => 'MEDIUM',
+                'delay_hours' => 4.00,
+                'delay_severity' => 'LOW',
                 'currency' => 'USD',
                 'items' => [
-                    ['item_name' => 'High-Speed CNC Motion Controllers', 'hs_code' => '8537.10.00', 'quantity' => 12, 'weight_kg' => 15.00, 'unit_price' => 4100.00, 'total_price' => 49200.00, 'l' => 40, 'w' => 30, 'h' => 25],
+                    ['item_name' => 'Industrial Heavy-Duty Centrifugal Pumps', 'hs_code' => '8413.70.00', 'quantity' => 8, 'weight_kg' => 220.00, 'unit_price' => 4500.00, 'total_price' => 36000.00, 'l' => 90, 'w' => 70, 'h' => 80],
                 ],
             ],
         ];

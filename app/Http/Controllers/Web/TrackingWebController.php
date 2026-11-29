@@ -9,6 +9,8 @@ use App\Models\TrackingEvent;
 use App\Models\Vessel;
 use App\Models\VesselPosition;
 use App\Services\CurrencyService;
+use App\Services\EtaService;
+use App\Services\MaritimeRoutingService;
 use App\Services\TrackingService;
 use App\Services\WeatherService;
 use Carbon\Carbon;
@@ -22,11 +24,13 @@ class TrackingWebController extends Controller
     public function __construct(
         protected CurrencyService $currencyService,
         protected WeatherService $weatherService,
-        protected TrackingService $trackingService
+        protected TrackingService $trackingService,
+        protected EtaService $etaService,
+        protected MaritimeRoutingService $routingService
     ) {}
 
     /**
-     * Render the Live Maritime Tracking & AIS Map view.
+     * Render the Live Maritime Tracking & Global AIS Map view.
      */
     public function index(Request $request): View
     {
@@ -47,8 +51,8 @@ class TrackingWebController extends Controller
         $query = Shipment::with([
             'carrier:id,name,code',
             'customer:id,name,email',
-            'origin:id,name,city,country,currency_code,currency_symbol,latitude,longitude',
-            'destination:id,name,city,country,currency_code,currency_symbol,latitude,longitude',
+            'origin:id,name,city,country,currency_code,currency_symbol,latitude,longitude,code',
+            'destination:id,name,city,country,currency_code,currency_symbol,latitude,longitude,code',
             'currentLocation:id,name,city,country,latitude,longitude',
             'vessel:id,name,imo_number,mmsi,status,flag_country,last_latitude,last_longitude,last_speed_knots,last_heading_degrees,last_position_at',
             'trackingEvents' => fn ($q) => $q->orderBy('event_time', 'asc'),
@@ -70,12 +74,14 @@ class TrackingWebController extends Controller
                   ->orWhereHas('destination', function ($locQ) use ($search) {
                       $locQ->where('country', 'like', "%{$search}%")
                            ->orWhere('city', 'like', "%{$search}%")
-                           ->orWhere('name', 'like', "%{$search}%");
+                           ->orWhere('name', 'like', "%{$search}%")
+                           ->orWhere('code', 'like', "%{$search}%");
                   })
                   ->orWhereHas('origin', function ($locQ) use ($search) {
                       $locQ->where('country', 'like', "%{$search}%")
                            ->orWhere('city', 'like', "%{$search}%")
-                           ->orWhere('name', 'like', "%{$search}%");
+                           ->orWhere('name', 'like', "%{$search}%")
+                           ->orWhere('code', 'like', "%{$search}%");
                   })
                   ->orWhereHas('vessel', function ($vQ) use ($search) {
                       $vQ->where('name', 'like', "%{$search}%")
@@ -211,43 +217,110 @@ class TrackingWebController extends Controller
                 ];
             }
 
-            // ETA Comparison & Deterministic Delay Rules (0-6h LOW, 6-24h MEDIUM, >24h HIGH)
-            $expectedArrival = $selectedShipment->expected_arrival;
-            $estimatedArrival = $selectedShipment->estimated_arrival;
-            $delayHours = 0.0;
-            $severity = 'NONE';
-
-            if ($expectedArrival && $estimatedArrival && $estimatedArrival->gt($expectedArrival)) {
-                $delayHours = round($estimatedArrival->diffInMinutes($expectedArrival) / 60, 1);
-                if ($delayHours <= 6) {
-                    $severity = 'LOW';
-                } elseif ($delayHours <= 24) {
-                    $severity = 'MEDIUM';
-                } else {
-                    $severity = 'HIGH';
-                }
-            }
-
-            $isDelayed = $delayHours > 0 || (bool) $selectedShipment->is_delayed;
-
-            if ($isDelayed) {
-                $activeEx = $selectedShipment->exceptions->first();
-                $factorText = $activeEx ? "Terdeteksi kendala: {$activeEx->description}" : "Penyesuaian kecepatan navigasi laut & antrean alokasi dermaga transit";
-                $calculationReason = "Estimasi kedatangan terkini (" . ($estimatedArrival ? $estimatedArrival->format('d M Y, H:i') : '-') . ") melebihi jadwal awal (" . ($expectedArrival ? $expectedArrival->format('d M Y, H:i') : '-') . ") sebesar {$delayHours} jam. Klasifikasi: {$severity} (0–6j: LOW, 6–24j: MEDIUM, >24j: HIGH). Faktor: {$factorText}.";
-            } else {
-                $calculationReason = "Estimasi kedatangan terkini (" . ($estimatedArrival ? $estimatedArrival->format('d M Y, H:i') : '-') . ") berada dalam batas jadwal resmi (" . ($expectedArrival ? $expectedArrival->format('d M Y, H:i') : '-') . "). Pelayaran kapal berjalan sesuai kecepatan rata-rata operasional tanpa deviasi kritis.";
-            }
-
-            $etaDetails = [
-                'expected_arrival' => $expectedArrival,
-                'estimated_arrival' => $estimatedArrival,
-                'delay_hours' => $delayHours,
-                'severity' => $severity,
-                'is_delayed' => $isDelayed,
-                'difference_label' => $isDelayed ? "+{$delayHours} Jam Terlambat ({$severity})" : "Sesuai Jadwal (On Schedule)",
-                'calculation_reason' => $calculationReason,
-            ];
+            // Authoritative Single-Source ETA & Delay Calculation from EtaService
+            $etaDetails = $this->etaService->analyzeComprehensiveEta($selectedShipment, $vesselWeather, $destinationPortActivity);
         }
+
+        // Global Port Dataset with comprehensive Indonesian and World Ports
+        $globalPorts = Location::where('type', 'PORT')
+            ->orderBy('name')
+            ->get(['id', 'code', 'name', 'city', 'country', 'latitude', 'longitude', 'currency_code', 'currency_symbol']);
+
+        // Prepare synchronized map data for ALL active monitored shipments
+        $activeShipmentsMapData = $shipments->map(function ($s) {
+            $vessel = $s->vessel;
+            $etaInfo = $this->etaService->analyzeComprehensiveEta($s);
+            $routeCoords = ($s->origin && $s->destination)
+                ? $this->routingService->getMaritimeRoute($s->origin, $s->destination)
+                : [];
+
+            return [
+                'id' => $s->id,
+                'tracking_number' => $s->tracking_number,
+                'container_number' => $s->container_number ?? '-',
+                'cargo_type' => $s->cargo_type,
+                'current_status' => $s->current_status,
+                'operational_status' => $etaInfo['operational_status'],
+                'customer_name' => $s->customer?->name ?? 'Customer',
+                'carrier_name' => $s->carrier?->name ?? 'Carrier',
+                'total_weight_kg' => (float) $s->total_weight_kg,
+                'total_volume_cbm' => (float) $s->total_volume_cbm,
+                'total_declared_value' => (float) $s->total_declared_value,
+                'currency' => $s->currency ?? 'USD',
+                'origin' => [
+                    'id' => $s->origin?->id,
+                    'name' => $s->origin?->name,
+                    'code' => $s->origin?->code,
+                    'city' => $s->origin?->city,
+                    'country' => $s->origin?->country,
+                    'lat' => (float) ($s->origin?->latitude ?? 0),
+                    'lng' => (float) ($s->origin?->longitude ?? 0),
+                ],
+                'destination' => [
+                    'id' => $s->destination?->id,
+                    'name' => $s->destination?->name,
+                    'code' => $s->destination?->code,
+                    'city' => $s->destination?->city,
+                    'country' => $s->destination?->country,
+                    'lat' => (float) ($s->destination?->latitude ?? 0),
+                    'lng' => (float) ($s->destination?->longitude ?? 0),
+                ],
+                'vessel' => $vessel ? [
+                    'id' => $vessel->id,
+                    'name' => $vessel->name,
+                    'imo_number' => $vessel->imo_number,
+                    'mmsi' => $vessel->mmsi,
+                    'flag_country' => $vessel->flag_country,
+                    'status' => $vessel->status,
+                    'lat' => (float) ($vessel->last_latitude ?? $s->origin?->latitude ?? 0),
+                    'lng' => (float) ($vessel->last_longitude ?? $s->origin?->longitude ?? 0),
+                    'speed_knots' => (float) ($vessel->last_speed_knots ?? 18.5),
+                    'heading_degrees' => (float) ($vessel->last_heading_degrees ?? 280.0),
+                    'last_position_at' => $vessel->last_position_at ? $vessel->last_position_at->format('d M Y, H:i') : 'Simulated Real-time',
+                    'is_stale' => $etaInfo['is_stale_ais'],
+                    'time_ago' => $etaInfo['ais_time_ago'],
+                ] : null,
+                'eta' => [
+                    'scheduled_departure' => $s->expected_departure ? $s->expected_departure->format('d M Y, H:i') : '-',
+                    'scheduled_eta' => $s->expected_arrival ? $s->expected_arrival->format('d M Y, H:i') : '-',
+                    'current_eta' => $etaInfo['estimated_arrival'] ? $etaInfo['estimated_arrival']->format('d M Y, H:i') : '-',
+                    'actual_arrival' => $s->actual_arrival ? $s->actual_arrival->format('d M Y, H:i') : null,
+                    'delay_hours' => $etaInfo['delay_hours'],
+                    'severity' => $etaInfo['severity'],
+                    'is_delayed' => $etaInfo['is_delayed'],
+                    'difference_label' => $etaInfo['difference_label'],
+                    'delay_reason' => $etaInfo['delay_reason'],
+                    'calculation_reason' => $etaInfo['calculation_reason'],
+                    'progress_percent' => $etaInfo['progress_percent'],
+                    'remaining_distance_nm' => $etaInfo['remaining_distance_nm'],
+                    'total_distance_nm' => $etaInfo['total_distance_nm'],
+                    'current_speed_knots' => $etaInfo['current_speed_knots'],
+                ],
+                'route_coordinates' => $routeCoords,
+                'items' => $s->items->map(fn ($it) => [
+                    'id' => $it->id,
+                    'item_name' => $it->item_name,
+                    'hs_code' => $it->hs_code ?? '-',
+                    'quantity' => (int) $it->quantity,
+                    'weight_kg' => (float) $it->weight_kg,
+                    'unit_price' => (float) $it->unit_price,
+                    'total_price' => (float) $it->total_price,
+                    'length_cm' => (float) ($it->length_cm ?? 0),
+                    'width_cm' => (float) ($it->width_cm ?? 0),
+                    'height_cm' => (float) ($it->height_cm ?? 0),
+                ])->values()->all(),
+                'tracking_waypoints' => $s->trackingEvents->map(fn ($ev) => [
+                    'event_type' => $ev->event_type,
+                    'location_name' => $ev->location?->name ?? 'Sea Checkpoint',
+                    'lat' => (float) $ev->latitude,
+                    'lng' => (float) $ev->longitude,
+                    'event_time' => $ev->event_time ? $ev->event_time->format('d M Y, H:i') : null,
+                    'description' => $ev->description,
+                    'weather_condition' => $ev->weather_condition,
+                    'weather_temp_c' => $ev->weather_temp_c,
+                ]),
+            ];
+        });
 
         // Master Data for Select Filters
         $vesselsList = Vessel::orderBy('name')->get(['id', 'name', 'imo_number', 'status']);
@@ -264,6 +337,8 @@ class TrackingWebController extends Controller
             'destinationWeather' => $destinationWeather,
             'destinationPortActivity' => $destinationPortActivity,
             'etaDetails' => $etaDetails,
+            'globalPorts' => $globalPorts,
+            'activeShipmentsMapData' => $activeShipmentsMapData,
             'rates' => $this->currencyService->getRates(),
             'vesselsList' => $vesselsList,
             'portsList' => $portsList,
@@ -365,7 +440,9 @@ class TrackingWebController extends Controller
     }
 
     /**
-     * Simulate a live AIS telemetry ping for demo purposes (advances vessel position and records intermediate event).
+     * Simulate a live AIS telemetry ping along realistic maritime corridors.
+     * Advances vessel position along oceanic waypoints, prevents crossing over land,
+     * updates ETA dynamically, and transitions status to ARRIVED upon reaching destination.
      */
     public function simulateAis(Request $request)
     {
@@ -377,56 +454,94 @@ class TrackingWebController extends Controller
         }
 
         $vessel = $shipment->vessel;
+        $routePoints = $this->routingService->getMaritimeRoute($shipment->origin, $shipment->destination);
 
-        // Advance position slightly toward destination or along maritime corridor
         $currentLat = (float) ($vessel->last_latitude ?? $shipment->origin->latitude);
         $currentLng = (float) ($vessel->last_longitude ?? $shipment->origin->longitude);
-        $destLat = (float) $shipment->destination->latitude;
-        $destLng = (float) $shipment->destination->longitude;
 
-        // Step 15% towards destination
-        $newLat = round($currentLat + ($destLat - $currentLat) * 0.15, 6);
-        $newLng = round($currentLng + ($destLng - $currentLng) * 0.15, 6);
-        $speed = rand(170, 215) / 10; // 17.0 to 21.5 knots
-        $heading = rand(270, 310);
+        // Calculate current progress along route (0 to 100)
+        $currentProgress = 0.0;
+        if ($shipment->current_status === 'DELIVERED') {
+            $currentProgress = 100.0;
+        } else {
+            $totalDist = $this->routingService->calculateRouteTotalDistance($routePoints);
+            $remaining = $this->routingService->calculateRemainingDistance($routePoints, $currentLat, $currentLng);
+            if ($totalDist > 0) {
+                $currentProgress = max(0.0, min(95.0, round((($totalDist - $remaining) / $totalDist) * 100.0, 1)));
+            }
+        }
 
-        // Update vessel position
+        // Advance progress by 12%
+        $newProgress = min(100.0, $currentProgress + 12.0);
+        $speed = rand(175, 205) / 10.0; // 17.5 to 20.5 knots
+        $pos = $this->routingService->interpolateVesselPosition($routePoints, $newProgress, $speed);
+
+        $isArrived = ($newProgress >= 100.0);
+
+        // Update vessel position and navigation status
         $vessel->update([
-            'last_latitude' => $newLat,
-            'last_longitude' => $newLng,
-            'last_speed_knots' => $speed,
-            'last_heading_degrees' => $heading,
+            'last_latitude' => $pos['lat'],
+            'last_longitude' => $pos['lng'],
+            'last_speed_knots' => $isArrived ? 0.0 : $pos['speed'],
+            'last_heading_degrees' => $pos['heading'],
             'last_position_at' => now(),
-            'status' => 'UNDERWAY',
+            'status' => $isArrived ? 'MOORED' : 'UNDERWAY',
         ]);
 
         // Record historical telemetry
         VesselPosition::create([
             'vessel_id' => $vessel->id,
-            'latitude' => $newLat,
-            'longitude' => $newLng,
-            'speed_knots' => $speed,
-            'heading_degrees' => $heading,
-            'nav_status' => 'UNDERWAY_USING_ENGINE',
+            'latitude' => $pos['lat'],
+            'longitude' => $pos['lng'],
+            'speed_knots' => $isArrived ? 0.0 : $pos['speed'],
+            'heading_degrees' => $pos['heading'],
+            'nav_status' => $isArrived ? 'MOORED' : 'UNDERWAY_USING_ENGINE',
             'source' => 'AIS_SIMULATOR',
             'recorded_at' => now(),
         ]);
 
-        // Record tracking event through TrackingService with automatic weather and actor attribution
+        // If arrived, transition shipment to DELIVERED
+        if ($isArrived && $shipment->current_status !== 'DELIVERED') {
+            $shipment->update([
+                'current_status' => 'DELIVERED',
+                'actual_arrival' => now(),
+                'current_location_id' => $shipment->destination_id,
+            ]);
+        } elseif ($shipment->current_status === 'BOOKED' || $shipment->current_status === 'PICKED_UP' || $shipment->current_status === 'CREATED') {
+            $shipment->update([
+                'current_status' => 'IN_TRANSIT',
+            ]);
+        }
+
+        // Recalculate delay using single backend source of truth
+        $this->etaService->recalculateDelay($shipment);
+
+        // Record tracking event
         $actor = $request->user() ?? \App\Models\User::where('role', 'OPERATOR')->first() ?? $shipment->creator;
+        $eventType = $isArrived ? 'ARRIVED' : 'IN_TRANSIT';
+        $locationId = $isArrived ? $shipment->destination_id : null;
+
+        $desc = $isArrived
+            ? "Kapal {$vessel->name} telah tiba dan sandar di pelabuhan tujuan {$shipment->destination->name}. Status: DELIVERED / ARRIVED (Progres 100%)."
+            : "Pembaruan telemetri otomatis satelit AIS di koridor pelayaran laut. Kecepatan: {$speed} knots, Haluan: {$pos['heading']}°, Progres: {$newProgress}%.";
 
         $this->trackingService->recordIntermediateEvent(
             $shipment,
-            'IN_TRANSIT',
+            $eventType,
             [
-                'latitude' => $newLat,
-                'longitude' => $newLng,
+                'location_id' => $locationId,
+                'latitude' => $pos['lat'],
+                'longitude' => $pos['lng'],
                 'event_time' => now(),
-                'description' => "Pembaruan telemetri otomatis satelit AIS. Kecepatan: {$speed} knots, Haluan: {$heading}°.",
+                'description' => $desc,
             ],
             $actor
         );
 
-        return back()->with('success', "Telemetri satelit AIS berhasil diperbarui untuk kapal {$vessel->name}. Koordinat baru: [{$newLat}, {$newLng}] pada kecepatan {$speed} knots.");
+        $msg = $isArrived
+            ? "Kapal {$vessel->name} telah tiba di pelabuhan tujuan ({$shipment->destination->name}). Status pengiriman berhasil diperbarui menjadi DELIVERED."
+            : "Telemetri satelit AIS berhasil disimulasikan untuk kapal {$vessel->name}. Posisi maritim baru: [{$pos['lat']}, {$pos['lng']}], Kecepatan: {$speed} knots, Progres: {$newProgress}%.";
+
+        return back()->with('success', $msg);
     }
 }

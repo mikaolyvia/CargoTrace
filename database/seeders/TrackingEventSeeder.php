@@ -90,150 +90,47 @@ class TrackingEventSeeder extends Seeder
             }
 
             if (in_array($shipment->current_status, ['IN_TRANSIT', 'DELIVERED'])) {
-                // Determine realistic intermediate maritime waypoints depending on route
-                $isEuropeRoute = in_array($destLoc->code, ['NLRTM', 'DEHAM', 'AMS']);
-                $isEastAsiaRoute = in_array($destLoc->code, ['CNSHA', 'JPTYO']);
+                $routingService = app(\App\Services\MaritimeRoutingService::class);
+                $routePoints = $routingService->getMaritimeRoute($originLoc, $destLoc);
 
-                if ($isEuropeRoute) {
-                    // Waypoint A: Transit at Port of Singapore
-                    $sg = Location::where('code', 'SGSIN')->first();
-                    TrackingEvent::create([
-                        'shipment_id' => $shipment->id,
-                        'location_id' => $sg?->id,
-                        'created_by' => $operator->id,
-                        'event_type' => 'IN_TRANSIT',
-                        'event_time' => $departure->copy()->addDays(1)->addHours(6),
-                        'description' => "Transit dan bunker bunkering di Pelabuhan Singapura (PSA Terminal). Pemeriksaan seal kontainer utuh.",
-                        'latitude' => 1.2644,
-                        'longitude' => 103.8222,
-                        'weather_condition' => 'Light Rain',
-                        'weather_temp_c' => 27.5,
-                    ]);
+                // Use the resolved intermediate sea waypoints (excluding origin and destination)
+                $count = count($routePoints);
+                if ($count > 2) {
+                    $step = max(1, (int) floor(($count - 2) / 4));
+                    $dayStep = 1;
+                    for ($i = 1; $i < $count - 1; $i += $step) {
+                        $wp = $routePoints[$i];
+                        $time = $departure->copy()->addDays($dayStep)->addHours(rand(2, 8));
+                        $dayStep += 2;
 
-                    // Waypoint B: Malacca Strait TSS
-                    TrackingEvent::create([
-                        'shipment_id' => $shipment->id,
-                        'location_id' => null,
-                        'created_by' => $operator->id,
-                        'event_type' => 'IN_TRANSIT',
-                        'event_time' => $departure->copy()->addDays(2),
-                        'description' => "Navigasi Traffic Separation Scheme (TSS) Selat Malaka. Kecepatan jelajah 17.8 knot pada cuaca cerah.",
-                        'latitude' => 3.2000,
-                        'longitude' => 100.5000,
-                        'weather_condition' => 'Gentle Breeze',
-                        'weather_temp_c' => 28.0,
-                    ]);
-
-                    // Waypoint C: Indian Ocean south of Sri Lanka
-                    TrackingEvent::create([
-                        'shipment_id' => $shipment->id,
-                        'location_id' => null,
-                        'created_by' => $operator->id,
-                        'event_type' => 'IN_TRANSIT',
-                        'event_time' => $departure->copy()->addDays(4),
-                        'description' => "Pelayaran Samudra Hindia perairan selatan Sri Lanka. Posisi telemetri satelit terpantau normal.",
-                        'latitude' => 5.8500,
-                        'longitude' => 80.5500,
-                        'weather_condition' => 'Moderate Swell',
-                        'weather_temp_c' => 26.5,
-                    ]);
-
-                    // Waypoint D: Bab-el-Mandeb Chokepoint
-                    TrackingEvent::create([
-                        'shipment_id' => $shipment->id,
-                        'location_id' => null,
-                        'created_by' => $operator->id,
-                        'event_type' => 'IN_TRANSIT',
-                        'event_time' => $departure->copy()->addDays(8),
-                        'description' => "Memasuki Selat Bab-el-Mandeb menuju Laut Merah dengan protokol konvoi navigasi maritim.",
-                        'latitude' => 12.5000,
-                        'longitude' => 44.0000,
-                        'weather_condition' => 'Sunny & Clear',
-                        'weather_temp_c' => 31.0,
-                    ]);
-
-                    // Waypoint E: Suez Canal Transit
-                    TrackingEvent::create([
-                        'shipment_id' => $shipment->id,
-                        'location_id' => null,
-                        'created_by' => $operator->id,
-                        'event_type' => 'IN_TRANSIT',
-                        'event_time' => $departure->copy()->addDays(12),
-                        'description' => "Konvoi Terusan Suez utara menuju Laut Mediterania. Pandu laut bertugas.",
-                        'latitude' => 30.5000,
-                        'longitude' => 32.5000,
-                        'weather_condition' => 'Clear Sky',
-                        'weather_temp_c' => 24.0,
-                    ]);
-
-                    // Waypoint F: Strait of Gibraltar
-                    TrackingEvent::create([
-                        'shipment_id' => $shipment->id,
-                        'location_id' => null,
-                        'created_by' => $operator->id,
-                        'event_type' => 'IN_TRANSIT',
-                        'event_time' => $departure->copy()->addDays(16),
-                        'description' => "Melewati Selat Gibraltar menuju Samudra Atlantik Utara menuju pelabuhan Eropa Barat.",
-                        'latitude' => 36.0000,
-                        'longitude' => -5.3500,
-                        'weather_condition' => 'Fresh Breeze',
-                        'weather_temp_c' => 19.5,
-                    ]);
-                } elseif ($isEastAsiaRoute) {
-                    // Waypoint A: Karimata Strait
+                        TrackingEvent::create([
+                            'shipment_id' => $shipment->id,
+                            'location_id' => null,
+                            'created_by' => $operator->id,
+                            'event_type' => 'IN_TRANSIT',
+                            'event_time' => $time,
+                            'description' => "Navigasi koridor maritim internasional. Haluan terjaga pada jalur laut aman.",
+                            'latitude' => $wp['lat'],
+                            'longitude' => $wp['lng'],
+                            'weather_condition' => 'Gentle Sea Breeze',
+                            'weather_temp_c' => 27.5,
+                        ]);
+                    }
+                } else {
+                    // Default intermediate point
+                    $midLat = round(($originLoc->latitude + $destLoc->latitude) / 2, 4);
+                    $midLng = round(($originLoc->longitude + $destLoc->longitude) / 2, 4);
                     TrackingEvent::create([
                         'shipment_id' => $shipment->id,
                         'location_id' => null,
                         'created_by' => $operator->id,
                         'event_type' => 'IN_TRANSIT',
                         'event_time' => $departure->copy()->addDays(1),
-                        'description' => "Navigasi Selat Karimata menuju perairan Laut Natuna / Laut China Selatan.",
-                        'latitude' => -1.8000,
-                        'longitude' => 107.5000,
-                        'weather_condition' => 'Scattered Clouds',
-                        'weather_temp_c' => 29.0,
-                    ]);
-
-                    // Waypoint B: South China Sea Corridor
-                    TrackingEvent::create([
-                        'shipment_id' => $shipment->id,
-                        'location_id' => null,
-                        'created_by' => $operator->id,
-                        'event_type' => 'IN_TRANSIT',
-                        'event_time' => $departure->copy()->addDays(3),
-                        'description' => "Pelayaran koridor utama Laut China Selatan pada haluan 35° menuju Selat Taiwan.",
-                        'latitude' => 11.5000,
-                        'longitude' => 112.5000,
-                        'weather_condition' => 'Moderate Breeze',
-                        'weather_temp_c' => 28.5,
-                    ]);
-
-                    // Waypoint C: Taiwan Strait / East China Sea
-                    TrackingEvent::create([
-                        'shipment_id' => $shipment->id,
-                        'location_id' => null,
-                        'created_by' => $operator->id,
-                        'event_type' => 'IN_TRANSIT',
-                        'event_time' => $departure->copy()->addDays(5),
-                        'description' => "Memasuki perairan Laut China Timur menuju muara Sungai Yangtze / Teluk Tokyo.",
-                        'latitude' => 25.0000,
-                        'longitude' => 121.5000,
-                        'weather_condition' => 'Overcast',
-                        'weather_temp_c' => 22.0,
-                    ]);
-                } else {
-                    // Regional Feeder Route (e.g. Jakarta -> Singapore)
-                    TrackingEvent::create([
-                        'shipment_id' => $shipment->id,
-                        'location_id' => null,
-                        'created_by' => $operator->id,
-                        'event_type' => 'IN_TRANSIT',
-                        'event_time' => $departure->copy()->addHours(14),
-                        'description' => "Pelayaran jalur feeder Selat Gaspar / Selat Bangka menuju Singapura.",
-                        'latitude' => -2.2500,
-                        'longitude' => 105.8500,
+                        'description' => "Pelayaran jalur laut terbuka menuju pelabuhan tujuan.",
+                        'latitude' => $midLat,
+                        'longitude' => $midLng,
                         'weather_condition' => 'Clear Sky',
-                        'weather_temp_c' => 28.5,
+                        'weather_temp_c' => 28.0,
                     ]);
                 }
             }

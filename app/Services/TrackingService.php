@@ -28,9 +28,11 @@ class TrackingService
     ];
 
     public function __construct(
-        protected ?WeatherService $weatherService = null
+        protected ?WeatherService $weatherService = null,
+        protected ?MaritimeRoutingService $routingService = null
     ) {
         $this->weatherService = $weatherService ?? app(WeatherService::class);
+        $this->routingService = $routingService ?? app(MaritimeRoutingService::class);
     }
 
     /**

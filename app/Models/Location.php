@@ -24,6 +24,8 @@ class Location extends Model
         'type',
         'city',
         'country',
+        'currency_code',
+        'currency_symbol',
         'latitude',
         'longitude',
     ];

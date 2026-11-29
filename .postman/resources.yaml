@@ -1,0 +1,7 @@
+# Use this workspace to collaborate
+workspace:
+  id: bc795573-cfba-4247-8d7d-bf7d9e1d7aaf
+
+localResources:
+  collections:
+    - ../CargoTrace.postman_collection.json

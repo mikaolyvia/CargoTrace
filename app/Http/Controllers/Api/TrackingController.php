@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\StoreTrackingEventRequest;
 use App\Http\Resources\TrackingEventResource;
 use App\Models\Shipment;
+use App\Services\EtaService;
 use App\Services\TrackingService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -15,7 +16,8 @@ use InvalidArgumentException;
 class TrackingController extends Controller
 {
     public function __construct(
-        protected TrackingService $trackingService
+        protected TrackingService $trackingService,
+        protected EtaService $etaService
     ) {}
 
     /**
@@ -25,10 +27,11 @@ class TrackingController extends Controller
     {
         Gate::authorize('view', $shipment);
 
-        $shipment->loadMissing(['vessel', 'carrier']);
+        $shipment->loadMissing(['vessel', 'carrier', 'origin', 'destination', 'exceptions']);
         $order = $request->query('order', 'asc');
         $timeline = $this->trackingService->getTimeline($shipment, $order);
         $routePoints = $this->trackingService->getMapRoutePoints($shipment);
+        $etaAnalysis = $this->etaService->analyzeComprehensiveEta($shipment);
 
         return response()->json([
             'success' => true,
@@ -44,6 +47,8 @@ class TrackingController extends Controller
                     'status' => $shipment->vessel->status,
                 ] : null,
                 'current_status' => $shipment->current_status,
+                'operational_status' => $etaAnalysis['operational_status'],
+                'eta_analysis' => $etaAnalysis,
                 'route_points' => $routePoints,
                 'timeline' => TrackingEventResource::collection($timeline),
             ],
