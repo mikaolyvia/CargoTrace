@@ -66,24 +66,24 @@
     </style>
 </head>
 
-<body class="h-full flex overflow-hidden text-slate-800 bg-slate-100">
+<body class="h-full flex overflow-hidden text-slate-100 bg-[#070e1b]">
     <!-- Left Maritime SaaS Sidebar Navigation -->
-    <aside class="w-64 bg-slate-900 text-slate-300 flex flex-col justify-between border-r border-slate-800 select-none z-40 shrink-0">
+    <aside class="w-64 bg-[#050914] text-slate-300 flex flex-col justify-between border-r border-slate-800/80 select-none z-40 shrink-0">
         <div>
             <!-- Maritime Brand Header -->
-            <div class="h-18 px-5 flex items-center justify-between border-b border-slate-800/80 bg-slate-950/60">
+            <div class="h-18 px-5 flex items-center justify-between border-b border-slate-800/80 bg-[#070d18]">
                 <a href="{{ route('dashboard') }}" class="flex items-center gap-3 group">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-cyan-500 flex items-center justify-center text-white shadow-lg shadow-blue-500/25 group-hover:scale-105 transition-transform">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-600 to-blue-600 flex items-center justify-center text-white shadow-lg shadow-cyan-500/25 group-hover:scale-105 transition-transform">
                         <!-- Cargo Vessel Anchor SVG Icon -->
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v18m0-18c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm-8 11a8 8 0 0016 0M4 14h2m12 0h2"/>
                         </svg>
                     </div>
                     <div>
-                        <div class="flex items-center gap-1.5">
-                            <span class="text-lg font-black tracking-tight text-white">Cargo<span class="text-cyan-400">Trace</span></span>
+                        <div class="flex items-center gap-1">
+                            <span class="text-xl font-black tracking-tight text-white">CARG<span class="text-cyan-400">ORA</span></span>
                         </div>
-                        <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-blue-900/60 text-cyan-300 border border-blue-700/50">Maritime SaaS</span>
+                        <span class="text-[9px] font-extrabold uppercase tracking-widest px-1.5 py-0.2 rounded bg-cyan-950 text-cyan-300 border border-cyan-800/60">Maritime SaaS</span>
                     </div>
                 </a>
             </div>
@@ -403,40 +403,40 @@
     <!-- Main App Content (Header + Scrollable Body) -->
     <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
         <!-- Modern SaaS Top Header Bar -->
-        <header class="h-18 bg-white border-b border-slate-200/80 px-6 flex items-center justify-between shrink-0 shadow-xs z-30">
+        <header class="h-18 bg-[#0a1120] border-b border-slate-800/80 px-6 flex items-center justify-between shrink-0 shadow-xs z-30">
             <!-- Global Search Bar -->
             <div class="flex-1 max-w-lg">
                 <div class="relative">
-                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                         </svg>
                     </div>
                     <input type="text"
                            placeholder="Cari nomor resi (CT-...), kontainer (MSKU-...), atau nama kapal (IMO)..."
-                           class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition outline-hidden text-slate-800 placeholder-slate-400">
+                           class="w-full pl-10 pr-4 py-2 bg-[#0e182e] border border-slate-700/70 rounded-xl text-xs focus:bg-[#111e38] focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition outline-hidden text-slate-200 placeholder-slate-500">
                 </div>
             </div>
 
             <!-- Header Status Pills & Actions -->
             <div class="flex items-center gap-3">
                 <!-- Status Telemetry AIS -->
-                <div class="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-cyan-50 text-cyan-800 border border-cyan-200/80 text-xs font-semibold">
-                    <span class="w-2 h-2 rounded-full bg-cyan-500 animate-pulse"></span>
+                <div class="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-cyan-950/60 text-cyan-300 border border-cyan-800/80 text-xs font-semibold">
+                    <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
                     <span>AIS Telemetry: <b>Simulated</b></span>
                 </div>
 
                 <!-- Status Marine Weather -->
-                <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-sky-50 text-sky-800 border border-sky-200/80 text-xs font-semibold">
+                <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-950/40 text-amber-300 border border-amber-800/60 text-xs font-semibold">
                     <span>🌤️</span>
                     <span>Open-Meteo: <b>Connected</b></span>
                 </div>
 
-                <div class="h-6 w-px bg-slate-200"></div>
+                <div class="h-6 w-px bg-slate-800"></div>
 
                 <!-- Direct Quick Action: Track Map -->
                 <a href="{{ route('tracking.map') }}"
-                   class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-xs border border-blue-200 transition">
+                   class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#132238] hover:bg-[#1a2e4a] text-cyan-300 font-bold text-xs border border-cyan-700/50 transition">
                     <span>🗺️</span>
                     <span>Peta Laut Global</span>
                 </a>
@@ -447,7 +447,7 @@
                     @endphp
                     <!-- Interactive Notification Bell with Dropdown -->
                     <div class="relative">
-                        <button type="button" onclick="toggleNotifDropdown()" id="notif-bell-btn" class="relative p-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition" title="Notifikasi Saya">
+                        <button type="button" onclick="toggleNotifDropdown()" id="notif-bell-btn" class="relative p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition" title="Notifikasi Saya">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
                             </svg>
@@ -459,12 +459,12 @@
                         </button>
 
                         <!-- Notification Dropdown Menu -->
-                        <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white border border-slate-200 rounded-2xl shadow-xl z-50 overflow-hidden">
-                            <div class="p-3.5 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
+                        <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-[#0d172a] border border-slate-700/80 rounded-2xl shadow-2xl z-50 overflow-hidden">
+                            <div class="p-3.5 bg-[#091120] border-b border-slate-800 flex items-center justify-between">
                                 <div class="flex items-center gap-2">
-                                    <span class="font-bold text-xs text-slate-800">Notifikasi Sistem</span>
+                                    <span class="font-bold text-xs text-white">Notifikasi Sistem</span>
                                     @if($unreadNotificationsCount > 0)
-                                        <span class="px-1.5 py-0.2 rounded-full bg-blue-100 text-blue-700 text-[10px] font-bold">
+                                        <span class="px-1.5 py-0.2 rounded-full bg-cyan-950 text-cyan-300 border border-cyan-800 text-[10px] font-bold">
                                             {{ $unreadNotificationsCount }} baru
                                         </span>
                                     @endif
@@ -472,54 +472,54 @@
                                 @if($unreadNotificationsCount > 0)
                                     <form action="{{ route('notifications.read_all') }}" method="POST">
                                         @csrf
-                                        <button type="submit" class="text-[11px] font-bold text-blue-600 hover:text-blue-800">
+                                        <button type="submit" class="text-[11px] font-bold text-cyan-400 hover:text-cyan-300">
                                             Tandai semua dibaca
                                         </button>
                                     </form>
                                 @endif
                             </div>
 
-                            <div class="divide-y divide-slate-100 max-h-72 overflow-y-auto">
+                            <div class="divide-y divide-slate-800/80 max-h-72 overflow-y-auto">
                                 @forelse($headerNotifications as $hNotif)
-                                    <div class="p-3 hover:bg-slate-50 transition flex items-start gap-2.5 {{ $hNotif->read_at === null ? 'bg-blue-50/40' : '' }}">
+                                    <div class="p-3 hover:bg-slate-800/50 transition flex items-start gap-2.5 {{ $hNotif->read_at === null ? 'bg-cyan-950/20' : '' }}">
                                         <span class="text-base shrink-0 mt-0.5">
                                             {{ $hNotif->type === 'WARNING' ? '⚠️' : ($hNotif->type === 'ERROR' ? '🚨' : ($hNotif->type === 'SUCCESS' ? '✅' : 'ℹ️')) }}
                                         </span>
                                         <div class="flex-1 min-w-0">
-                                            <p class="text-xs font-bold text-slate-800 truncate">{{ $hNotif->title }}</p>
-                                            <p class="text-[11px] text-slate-500 line-clamp-2 mt-0.5">{{ $hNotif->message }}</p>
-                                            <span class="text-[10px] text-slate-400 mt-1 block">{{ $hNotif->created_at->diffForHumans() }}</span>
+                                            <p class="text-xs font-bold text-slate-200 truncate">{{ $hNotif->title }}</p>
+                                            <p class="text-[11px] text-slate-400 line-clamp-2 mt-0.5">{{ $hNotif->message }}</p>
+                                            <span class="text-[10px] text-slate-500 mt-1 block">{{ $hNotif->created_at->diffForHumans() }}</span>
                                         </div>
                                     </div>
                                 @empty
-                                    <div class="p-4 text-center text-xs text-slate-400">
+                                    <div class="p-4 text-center text-xs text-slate-500">
                                         Tidak ada notifikasi baru.
                                     </div>
                                 @endforelse
                             </div>
 
-                            <a href="{{ route('notifications.index') }}" class="block p-3 text-center bg-slate-50 hover:bg-slate-100 text-xs font-bold text-blue-600 border-t border-slate-100 transition">
+                            <a href="{{ route('notifications.index') }}" class="block p-3 text-center bg-[#091120] hover:bg-slate-800 text-xs font-bold text-cyan-400 border-t border-slate-800 transition">
                                 Buka Pusat Notifikasi Lengkap &rarr;
                             </a>
                         </div>
                     </div>
 
                     <!-- User Info & Logout Button -->
-                    <div class="flex items-center gap-2">
+                    <div class="flex items-center gap-3">
                         <div class="hidden md:flex flex-col text-right">
-                            <span class="text-xs font-bold text-slate-800 leading-tight">{{ Auth::user()->name }}</span>
+                            <span class="text-xs font-bold text-slate-200 leading-tight">{{ Auth::user()->name }}</span>
                             <span class="text-[10px] font-mono font-bold text-slate-400 uppercase">{{ Auth::user()->role }}</span>
                         </div>
                         <form action="{{ route('logout') }}" method="POST">
                             @csrf
-                            <button type="submit" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-600 border border-slate-200 text-xs font-bold text-slate-600 transition flex items-center gap-1.5" title="Keluar / Ganti Akun">
+                            <button type="submit" class="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-rose-950/60 hover:text-rose-400 border border-slate-700/80 text-xs font-bold text-amber-300 transition flex items-center gap-1.5" title="Keluar / Ganti Akun">
                                 <span>🚪</span>
                                 <span>Logout</span>
                             </button>
                         </form>
                     </div>
                 @else
-                    <a href="{{ route('login') }}" class="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition flex items-center gap-1.5">
+                    <a href="{{ route('login') }}" class="px-3.5 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition flex items-center gap-1.5">
                         <span>🔑</span>
                         <span>Login</span>
                     </a>
@@ -528,21 +528,21 @@
         </header>
 
         <!-- Dynamic Main Scrollable Workspace -->
-        <main class="flex-1 overflow-y-auto p-6 lg:p-8 space-y-8 bg-slate-50/80">
+        <main class="flex-1 overflow-y-auto p-6 lg:p-8 space-y-6 bg-[#070e1b]">
             @if(session('info'))
-                <div class="p-3.5 rounded-2xl bg-blue-50 border border-blue-200 text-blue-800 text-xs font-bold flex items-center gap-2">
+                <div class="p-3.5 rounded-2xl bg-cyan-950/80 border border-cyan-800 text-cyan-200 text-xs font-bold flex items-center gap-2">
                     <span>ℹ️</span>
                     <span>{{ session('info') }}</span>
                 </div>
             @endif
             @if(session('success'))
-                <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-2">
+                <div class="p-3.5 rounded-2xl bg-emerald-950/80 border border-emerald-800 text-emerald-200 text-xs font-bold flex items-center gap-2">
                     <span>✅</span>
                     <span>{{ session('success') }}</span>
                 </div>
             @endif
             @if(session('error'))
-                <div class="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold flex items-center gap-2">
+                <div class="p-3.5 rounded-2xl bg-rose-950/80 border border-rose-800 text-rose-200 text-xs font-bold flex items-center gap-2">
                     <span>⚠️</span>
                     <span>{{ session('error') }}</span>
                 </div>
