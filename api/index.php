@@ -1,12 +1,29 @@
 <?php
 
-// Ensure serverless /tmp directories exist for Laravel caching and view compilation
+// 1. Mark VERCEL environment flag
+putenv('VERCEL=true');
+$_ENV['VERCEL'] = 'true';
+$_SERVER['VERCEL'] = 'true';
+
+// 2. Safe Fallback for APP_KEY (Prevents 500 Server Error if user omitted APP_KEY in Vercel dashboard)
+if (empty(getenv('APP_KEY')) && empty($_ENV['APP_KEY'])) {
+    $fallbackKey = 'base64:NAaqBEOo4GD/zWpgYe3ON+GTac4IF6PVqWw/IirouV8=';
+    putenv("APP_KEY={$fallbackKey}");
+    $_ENV['APP_KEY'] = $fallbackKey;
+    $_SERVER['APP_KEY'] = $fallbackKey;
+}
+
+// 3. Prepare /tmp directories for serverless Laravel (writable storage)
 $storageDirs = [
+    '/tmp/storage',
+    '/tmp/storage/framework',
+    '/tmp/storage/framework/cache',
+    '/tmp/storage/framework/cache/data',
+    '/tmp/storage/framework/views',
+    '/tmp/storage/framework/sessions',
+    '/tmp/storage/logs',
     '/tmp/views',
     '/tmp/cache',
-    '/tmp/cache/data',
-    '/tmp/sessions',
-    '/tmp/logs',
 ];
 
 foreach ($storageDirs as $dir) {
@@ -15,7 +32,7 @@ foreach ($storageDirs as $dir) {
     }
 }
 
-// Automatic SQLite initialization in /tmp if using local SQLite database
+// 4. Automatic SQLite database replication in /tmp
 $dbConnection = getenv('DB_CONNECTION') ?: ($_ENV['DB_CONNECTION'] ?? 'sqlite');
 if ($dbConnection === 'sqlite') {
     $targetDb = '/tmp/database.sqlite';
@@ -32,5 +49,18 @@ if ($dbConnection === 'sqlite') {
     $_SERVER['DB_DATABASE'] = $targetDb;
 }
 
-// Forward inbound requests to Laravel public entry point
-require __DIR__ . '/../public/index.php';
+// 5. Forward request to Laravel public entry point with friendly error catching
+try {
+    require __DIR__ . '/../public/index.php';
+} catch (\Throwable $e) {
+    http_response_code(500);
+    header('Content-Type: text/html; charset=utf-8');
+    echo "<!DOCTYPE html><html lang='id'><head><meta charset='utf-8'><title>CargoTrace Vercel Diagnostic</title>";
+    echo "<style>body{background:#0b1326;color:#f1f5f9;font-family:sans-serif;padding:2rem;}pre{background:#070e1b;padding:1.5rem;border-radius:12px;overflow:auto;border:1px solid #334155;color:#f43f5e;font-size:12px;}</style></head><body>";
+    echo "<h2>CargoTrace - Serverless Execution Diagnostic</h2>";
+    echo "<p><b>Error:</b> " . htmlspecialchars($e->getMessage()) . "</p>";
+    echo "<p><b>File:</b> " . htmlspecialchars($e->getFile()) . " (Baris: " . $e->getLine() . ")</p>";
+    echo "<details open><summary><b>Stack Trace</b></summary><pre>" . htmlspecialchars($e->getTraceAsString()) . "</pre></details>";
+    echo "</body></html>";
+    exit(1);
+}

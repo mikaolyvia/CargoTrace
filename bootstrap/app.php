@@ -4,7 +4,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 
-return Application::configure(basePath: dirname(__DIR__))
+return tap(Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
         api: __DIR__.'/../routes/api.php',
@@ -52,4 +52,20 @@ return Application::configure(basePath: dirname(__DIR__))
                 ], 404);
             }
         });
-    })->create();
+    })->create(), function (Application $app) {
+        if (env('VERCEL') || (env('APP_ENV') === 'production' && !app()->runningInConsole())) {
+            $app->useStoragePath('/tmp/storage');
+            $dirs = [
+                '/tmp/storage/framework/cache',
+                '/tmp/storage/framework/cache/data',
+                '/tmp/storage/framework/views',
+                '/tmp/storage/framework/sessions',
+                '/tmp/storage/logs',
+            ];
+            foreach ($dirs as $dir) {
+                if (!is_dir($dir)) {
+                    @mkdir($dir, 0755, true);
+                }
+            }
+        }
+    });
