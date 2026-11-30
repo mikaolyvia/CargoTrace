@@ -46,10 +46,12 @@ class AppServiceProvider extends ServiceProvider
                     'database.connections.sqlite.database' => $dbPath,
                 ]);
 
-                // Ensure tables exist; if missing, auto-migrate and seed in /tmp
+                // Ensure tables and seeded users exist; if missing, auto-migrate and seed in /tmp
                 try {
-                    if (!Schema::connection('sqlite')->hasTable('shipments')) {
-                        Artisan::call('migrate', ['--database' => 'sqlite', '--force' => true]);
+                    $hasUsers = Schema::connection('sqlite')->hasTable('users') &&
+                                \Illuminate\Support\Facades\DB::connection('sqlite')->table('users')->count() > 0;
+                    if (!$hasUsers) {
+                        Artisan::call('migrate:fresh', ['--database' => 'sqlite', '--force' => true]);
                         Artisan::call('db:seed', ['--database' => 'sqlite', '--force' => true]);
                     }
                 } catch (\Throwable $e) {

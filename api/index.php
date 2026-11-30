@@ -45,23 +45,24 @@ if (empty($dbHost) || $dbHost === '127.0.0.1' || $dbHost === 'localhost') {
 $dbConnection = getenv('DB_CONNECTION') ?: ($_ENV['DB_CONNECTION'] ?? 'sqlite');
 if ($dbConnection === 'sqlite') {
     $targetDb = '/tmp/database.sqlite';
-    if (!file_exists($targetDb) || filesize($targetDb) === 0) {
-        $candidatePaths = [
-            __DIR__ . '/../database/database.sqlite',
-            dirname(__DIR__) . '/database/database.sqlite',
-            (getenv('LAMBDA_TASK_ROOT') ?: '/var/task') . '/database/database.sqlite',
-        ];
-        $copied = false;
-        foreach ($candidatePaths as $sourceDb) {
-            if (file_exists($sourceDb) && filesize($sourceDb) > 0) {
-                @copy($sourceDb, $targetDb);
-                $copied = true;
-                break;
-            }
+    $candidatePaths = [
+        __DIR__ . '/../database/database.sqlite',
+        dirname(__DIR__) . '/database/database.sqlite',
+        (getenv('LAMBDA_TASK_ROOT') ?: '/var/task') . '/database/database.sqlite',
+    ];
+    $sourceDb = null;
+    foreach ($candidatePaths as $path) {
+        if (file_exists($path) && filesize($path) > 0) {
+            $sourceDb = $path;
+            break;
         }
-        if (!$copied && !file_exists($targetDb)) {
-            @touch($targetDb);
+    }
+    if ($sourceDb) {
+        if (!file_exists($targetDb) || filesize($targetDb) !== filesize($sourceDb)) {
+            @copy($sourceDb, $targetDb);
         }
+    } elseif (!file_exists($targetDb)) {
+        @touch($targetDb);
     }
     putenv("DB_DATABASE={$targetDb}");
     $_ENV['DB_DATABASE'] = $targetDb;

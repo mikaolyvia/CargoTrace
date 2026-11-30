@@ -29,6 +29,7 @@
   "env": {
     "APP_ENV": "production",
     "APP_DEBUG": "false",
+    "APP_KEY": "base64:NAaqBEOo4GD/zWpgYe3ON+GTac4IF6PVqWw/IirouV8=",
     "APP_URL": "https://cargo-trace-orpin.vercel.app",
     "VERCEL": "true",
     "APP_CONFIG_CACHE": "/tmp/config.php",
