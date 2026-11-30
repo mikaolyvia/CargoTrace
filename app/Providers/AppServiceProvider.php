@@ -6,7 +6,10 @@ use App\Models\Shipment;
 use App\Models\ShipmentException;
 use App\Policies\ShipmentExceptionPolicy;
 use App\Policies\ShipmentPolicy;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -31,10 +34,21 @@ class AppServiceProvider extends ServiceProvider
         if (env('VERCEL') || !empty($_SERVER['VERCEL'])) {
             $dbHost = env('DB_HOST');
             if (!$dbHost || $dbHost === '127.0.0.1' || $dbHost === 'localhost') {
+                $dbPath = '/tmp/database.sqlite';
                 config([
                     'database.default' => 'sqlite',
-                    'database.connections.sqlite.database' => '/tmp/database.sqlite',
+                    'database.connections.sqlite.database' => $dbPath,
                 ]);
+
+                // Ensure tables exist; if missing, auto-migrate and seed in /tmp
+                try {
+                    if (!Schema::connection('sqlite')->hasTable('shipments')) {
+                        Artisan::call('migrate', ['--database' => 'sqlite', '--force' => true]);
+                        Artisan::call('db:seed', ['--database' => 'sqlite', '--force' => true]);
+                    }
+                } catch (\Throwable $e) {
+                    Log::warning('Vercel SQLite auto-migrate error: ' . $e->getMessage());
+                }
             }
         }
     }

@@ -44,10 +44,20 @@ $dbConnection = getenv('DB_CONNECTION') ?: ($_ENV['DB_CONNECTION'] ?? 'sqlite');
 if ($dbConnection === 'sqlite') {
     $targetDb = '/tmp/database.sqlite';
     if (!file_exists($targetDb) || filesize($targetDb) === 0) {
-        $sourceDb = __DIR__ . '/../database/database.sqlite';
-        if (file_exists($sourceDb) && filesize($sourceDb) > 0) {
-            @copy($sourceDb, $targetDb);
-        } else {
+        $candidatePaths = [
+            __DIR__ . '/../database/database.sqlite',
+            dirname(__DIR__) . '/database/database.sqlite',
+            (getenv('LAMBDA_TASK_ROOT') ?: '/var/task') . '/database/database.sqlite',
+        ];
+        $copied = false;
+        foreach ($candidatePaths as $sourceDb) {
+            if (file_exists($sourceDb) && filesize($sourceDb) > 0) {
+                @copy($sourceDb, $targetDb);
+                $copied = true;
+                break;
+            }
+        }
+        if (!$copied && !file_exists($targetDb)) {
             @touch($targetDb);
         }
     }
@@ -69,5 +79,4 @@ try {
     echo "<p><b>File:</b> " . htmlspecialchars($e->getFile()) . " (Baris: " . $e->getLine() . ")</p>";
     echo "<details open><summary><b>Stack Trace</b></summary><pre>" . htmlspecialchars($e->getTraceAsString()) . "</pre></details>";
     echo "</body></html>";
-    exit(1);
 }
