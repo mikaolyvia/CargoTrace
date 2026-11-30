@@ -3,10 +3,13 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Models\Notification;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
 class AuthWebController extends Controller
@@ -60,6 +63,70 @@ class AuthWebController extends Controller
         return back()->withErrors([
             'email' => 'Verifikasi gagal: Email atau kata sandi yang Anda masukkan tidak sesuai.',
         ])->onlyInput('email');
+    }
+
+    /**
+     * Show the application registration form for new Customer companies.
+     */
+    public function showRegisterForm(): View|RedirectResponse
+    {
+        if (Auth::check()) {
+            return redirect()->route('dashboard');
+        }
+
+        return view('auth.register');
+    }
+
+    /**
+     * Handle a registration request for new Customer companies.
+     */
+    public function register(Request $request): RedirectResponse
+    {
+        if (Auth::check()) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        }
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
+            'phone' => ['nullable', 'string', 'max:32'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ], [
+            'name.required' => 'Nama perusahaan atau customer wajib diisi.',
+            'email.required' => 'Alamat email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'email.unique' => 'Email ini sudah terdaftar di sistem.',
+            'password.required' => 'Kata sandi wajib diisi.',
+            'password.min' => 'Kata sandi minimal 8 karakter.',
+            'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
+        ]);
+
+        $user = User::create([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'phone' => $validated['phone'] ?? null,
+            'password' => Hash::make($validated['password']),
+            'role' => 'CUSTOMER',
+            'email_verified_at' => now(),
+        ]);
+
+        // Kirim notifikasi sambutan ke pengguna baru
+        Notification::create([
+            'user_id' => $user->id,
+            'title' => 'Selamat Datang di Portal Visibilitas Maritim',
+            'message' => 'Akun perusahaan ' . $user->name . ' telah aktif. Anda dapat memantau pergerakan kontainer dan jadwal kapal secara real-time.',
+            'type' => 'SUCCESS',
+            'is_read' => false,
+        ]);
+
+        // Otomatis login akun baru
+        Auth::login($user);
+        $request->session()->regenerate();
+
+        return redirect()->route('dashboard')
+            ->with('success', 'Pendaftaran akun berhasil! Selamat datang di Portal Logistik Maritim, ' . $user->name . '.');
     }
 
     /**

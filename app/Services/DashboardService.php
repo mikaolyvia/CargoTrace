@@ -120,10 +120,20 @@ class DashboardService
             ->withQueryString();
 
         // 4. Active Maritime Vessels Fleet
-        $activeVessels = \App\Models\Vessel::with('carrier:id,name,code')
-            ->orderBy('name')
-            ->limit(6)
-            ->get();
+        if ($customerId) {
+            // Customer only sees vessels carrying their own shipments
+            $activeVessels = \App\Models\Vessel::with('carrier:id,name,code')
+                ->whereHas('shipments', function ($q) use ($customerId) {
+                    $q->where('customer_id', $customerId);
+                })
+                ->orderBy('name')
+                ->get();
+        } else {
+            // Admin and Operator have global visibility across all vessels
+            $activeVessels = \App\Models\Vessel::with('carrier:id,name,code')
+                ->orderBy('name')
+                ->get();
+        }
 
         // 5. Role-specific recent items
         $recentAuditLogs = [];

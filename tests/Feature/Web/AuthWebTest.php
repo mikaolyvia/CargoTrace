@@ -46,7 +46,7 @@ class AuthWebTest extends TestCase
         $response->assertSee('admin@cargotrace.com');
         $response->assertSee('operator@cargotrace.com');
         $response->assertSee('customer@cargotrace.com');
-        $response->assertSee('Masuk ke CargoTrace');
+        $response->assertSee('Masuk ke Portal Logistik');
     }
 
     public function test_authenticated_user_visiting_login_page_is_redirected_to_dashboard(): void
@@ -117,5 +117,60 @@ class AuthWebTest extends TestCase
 
         $response->assertRedirect(route('dashboard'));
         $response->assertSessionHas('error');
+    }
+
+    public function test_guest_can_view_register_page(): void
+    {
+        $response = $this->get(route('register'));
+
+        $response->assertStatus(200);
+        $response->assertSee('Buat Akun Perusahaan Baru');
+        $response->assertSee('Daftarkan Perusahaan', false);
+    }
+
+    public function test_guest_can_register_new_customer_account(): void
+    {
+        $response = $this->post(route('register.post'), [
+            'name' => 'PT Maritim Maju Bersama',
+            'email' => 'logistics@maritimmaju.com',
+            'phone' => '+6281299998888',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ]);
+
+        $response->assertRedirect(route('dashboard'));
+        $this->assertAuthenticated();
+
+        $this->assertDatabaseHas('users', [
+            'name' => 'PT Maritim Maju Bersama',
+            'email' => 'logistics@maritimmaju.com',
+            'role' => 'CUSTOMER',
+        ]);
+    }
+
+    public function test_guest_cannot_register_with_existing_email(): void
+    {
+        $response = $this->from(route('register'))->post(route('register.post'), [
+            'name' => 'PT Duplikat Email',
+            'email' => 'customer@cargotrace.com', // Already registered in setUp
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ]);
+
+        $response->assertRedirect(route('register'));
+        $response->assertSessionHasErrors('email');
+    }
+
+    public function test_guest_cannot_register_with_mismatched_password(): void
+    {
+        $response = $this->from(route('register'))->post(route('register.post'), [
+            'name' => 'PT Sandi Beda',
+            'email' => 'beda@perusahaan.com',
+            'password' => 'password123',
+            'password_confirmation' => 'password456',
+        ]);
+
+        $response->assertRedirect(route('register'));
+        $response->assertSessionHasErrors('password');
     }
 }

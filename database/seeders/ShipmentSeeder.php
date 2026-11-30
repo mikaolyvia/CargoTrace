@@ -33,6 +33,9 @@ class ShipmentSeeder extends Seeder
         $vesselGulsun = Vessel::where('imo_number', '9839438')->first();
         $vesselMunich = Vessel::where('imo_number', '9778806')->first();
         $vesselOscar = Vessel::where('imo_number', '9703291')->first();
+        $vesselAce = Vessel::where('imo_number', '9893890')->first() ?? $vesselGiven;
+        $vesselIrina = Vessel::where('imo_number', '9929429')->first() ?? $vesselGulsun;
+        $vesselMoller = Vessel::where('imo_number', '9619907')->first() ?? $vesselMadrid;
 
         $jakartaPort = Location::where('code', 'IDJKT')->first();
         $singaporePort = Location::where('code', 'SGSIN')->first();
@@ -116,9 +119,9 @@ class ShipmentSeeder extends Seeder
             ],
             [
                 'number' => 'CT-20261109-0004',
-                'container' => 'MSKU-9921402',
-                'carrier' => $maersk,
-                'vessel' => $vesselMunich,
+                'container' => 'EGLV-9921402',
+                'carrier' => $evergreen,
+                'vessel' => $vesselAce,
                 'origin' => $jakartaPort,
                 'destination' => $shanghaiPort,
                 'cargo_type' => 'Automotive Transmission Assemblies',
@@ -160,7 +163,7 @@ class ShipmentSeeder extends Seeder
                 'number' => 'CT-20261109-0006',
                 'container' => 'MSCU-1092834',
                 'carrier' => $msc,
-                'vessel' => $vesselGulsun,
+                'vessel' => $vesselIrina,
                 'origin' => $singaporePort,
                 'destination' => $tokyoPort,
                 'cargo_type' => 'Medical Diagnostic Imaging Systems',
@@ -246,7 +249,7 @@ class ShipmentSeeder extends Seeder
                 'number' => 'CT-20261109-0010',
                 'container' => 'MSKU-8192034',
                 'carrier' => $maersk,
-                'vessel' => $vesselOscar,
+                'vessel' => $vesselMoller,
                 'origin' => $singaporePort,
                 'destination' => $rotterdamPort,
                 'cargo_type' => 'Aircraft Turbofan Avionics',

@@ -171,4 +171,19 @@ class DashboardTest extends TestCase
         $response->assertSee('Total Shipments', false);
         $response->assertSee('Chart.js', false);
     }
+
+    public function test_erd_page_loads_successfully_with_diagram_and_assets(): void
+    {
+        $response = $this->get('/erd');
+        $response->assertStatus(200);
+        $response->assertSee('cargotrace_erd.png');
+        $response->assertSee('Arsitektur Basis Data');
+        $response->assertSee('dbdiagram.io');
+    }
+
+    public function test_database_erd_redirects_to_erd_page(): void
+    {
+        $response = $this->get('/database-erd');
+        $response->assertRedirect('/erd');
+    }
 }

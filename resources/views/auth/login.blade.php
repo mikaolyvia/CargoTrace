@@ -182,7 +182,7 @@
                     <div class="grid grid-cols-2 gap-3 mt-8">
                         <div class="p-3.5 rounded-2xl bg-slate-900/60 border border-slate-800">
                             <div class="text-xs text-slate-400 font-medium">Terminal Pantauan</div>
-                            <div class="text-lg font-bold text-white mt-0.5">8 Pelabuhan</div>
+                            <div class="text-lg font-bold text-white mt-0.5">50 Pelabuhan Global</div>
                             <div class="text-[10px] text-cyan-400 mt-0.5">AIS Satelit & Terestrial</div>
                         </div>
                         <div class="p-3.5 rounded-2xl bg-slate-900/60 border border-slate-800">
@@ -256,21 +256,30 @@
                     <!-- Quick Demo Role Selector (Non-Intrusive Pills) -->
                     <div class="mb-6 p-3 rounded-2xl bg-slate-950/60 border border-slate-800/80">
                         <div class="flex items-center justify-between mb-2">
-                            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Isi Cepat Akun Demo:</span>
-                            <span class="text-[10px] text-slate-500 font-mono">Password: password</span>
+                            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Pilih Akun (Hanya Mengisi Email):</span>
                         </div>
-                        <div class="grid grid-cols-3 gap-2">
-                            <button type="button" onclick="fillAccount('admin@cargotrace.com', 'password', this)" 
+                        <div class="grid grid-cols-3 gap-2 mb-2">
+                            <button type="button" onclick="fillEmail('admin@cargotrace.com', this)" 
                                     class="role-chip py-2 px-2 rounded-xl text-center text-xs font-semibold text-slate-300">
                                 🛡️ Admin
                             </button>
-                            <button type="button" onclick="fillAccount('operator@cargotrace.com', 'password', this)" 
+                            <button type="button" onclick="fillEmail('operator@cargotrace.com', this)" 
                                     class="role-chip py-2 px-2 rounded-xl text-center text-xs font-semibold text-slate-300">
                                 🚢 Operator
                             </button>
-                            <button type="button" onclick="fillAccount('customer@cargotrace.com', 'password', this)" 
+                            <button type="button" onclick="fillEmail('customer@cargotrace.com', this)" 
                                     class="role-chip py-2 px-2 rounded-xl text-center text-xs font-semibold text-slate-300">
-                                👤 Customer
+                                👤 Cust 1 (PT Global)
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800/80">
+                            <button type="button" onclick="fillEmail('client.maritime@cargotrace.com', this)" 
+                                    class="role-chip py-1.5 px-2 rounded-xl text-center text-[11px] font-medium text-slate-400 hover:text-slate-200">
+                                🏢 Cust 2: PT Samudera
+                            </button>
+                            <button type="button" onclick="fillEmail('asia.freight@cargotrace.com', this)" 
+                                    class="role-chip py-1.5 px-2 rounded-xl text-center text-[11px] font-medium text-slate-400 hover:text-slate-200">
+                                🌏 Cust 3: Trans-Pacific
                             </button>
                         </div>
                     </div>
@@ -304,7 +313,7 @@
                                 <label for="password" class="block text-xs font-bold text-slate-300 uppercase tracking-wider">
                                     Kata Sandi
                                 </label>
-                                <span class="text-[11px] text-slate-400">Wajib diverifikasi</span>
+                                <span class="text-[11px] text-slate-400">Wajib diisi pengguna</span>
                             </div>
                             <div class="relative">
                                 <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
@@ -314,7 +323,7 @@
                                 </div>
                                 <input type="password" id="password" name="password" 
                                        required autocomplete="current-password"
-                                       placeholder="••••••••"
+                                       placeholder="Masukkan kata sandi akun Anda"
                                        class="input-port w-full pl-10 pr-10 py-3 rounded-xl text-sm placeholder-slate-500">
                                 <button type="button" onclick="togglePasswordVisibility()" 
                                         class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-200 transition">
@@ -338,19 +347,29 @@
                         <!-- Submit Button -->
                         <div class="pt-3">
                             <button type="submit" class="btn-port-primary w-full py-3.5 px-6 flex items-center justify-center gap-2 text-sm uppercase tracking-wider">
-                                <span>Masuk ke CargoTrace</span>
+                                <span>Masuk ke Portal Logistik</span>
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
                                 </svg>
                             </button>
                         </div>
+
+                        <!-- Register Callout (Jika Customer Belum Memiliki Akun) -->
+                        <div class="pt-3 text-center">
+                            <p class="text-xs text-slate-400">
+                                Belum memiliki akun perusahaan? 
+                                <a href="{{ route('register') }}" class="text-cyan-400 hover:text-cyan-300 font-bold transition underline underline-offset-4 ml-1">
+                                    Daftar Akun Kargo Baru &rarr;
+                                </a>
+                            </p>
+                        </div>
                     </form>
 
-                    <!-- Back to Dashboard / Footer -->
+                    <!-- Footer -->
                     <div class="mt-8 pt-6 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
                         <span>CargoTrace Platform &copy; 2026</span>
-                        <a href="{{ route('dashboard') }}" class="hover:text-cyan-300 transition font-medium">
-                            Kembali ke Dashboard &rarr;
+                        <a href="{{ route('register') }}" class="text-cyan-400 hover:text-cyan-300 font-semibold transition">
+                            Registrasi Akun Baru &rarr;
                         </a>
                     </div>
 
@@ -362,14 +381,14 @@
 
     <!-- Interactive Script for Quick Fill & Eye Toggle -->
     <script>
-        function fillAccount(email, password, element) {
+        function fillEmail(email, element) {
             const emailInput = document.getElementById('email');
             const passwordInput = document.getElementById('password');
             if (emailInput) {
                 emailInput.value = email;
             }
             if (passwordInput) {
-                passwordInput.value = password;
+                passwordInput.value = ''; // Password dibiarkan kosong agar diisi mandiri oleh pengguna demi keamanan
                 passwordInput.focus();
             }
 

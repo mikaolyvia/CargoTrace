@@ -82,6 +82,36 @@ class ShipmentWebController extends Controller
     }
 
     /**
+     * Transition shipment status along linear lifecycle.
+     * Allowed for: ADMIN and OPERATOR.
+     */
+    public function updateStatus(Request $request, Shipment $shipment): RedirectResponse
+    {
+        $user = $request->user();
+
+        if (! $user || (! $user->isAdmin() && ! $user->isOperator())) {
+            abort(403, 'Hanya Administrator dan Logistics Operator yang memiliki izin memperbarui status kargo.');
+        }
+
+        $validated = $request->validate([
+            'status' => ['required', 'string', 'in:CREATED,BOOKED,PICKED_UP,IN_TRANSIT,DELIVERED'],
+            'description' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        try {
+            $this->shipmentService->transitionTo($shipment, $validated['status'], [
+                'description' => $validated['description'] ?? "Status kargo diperbarui menjadi {$validated['status']} oleh operator.",
+            ], $user);
+
+            return redirect()->route('dashboard')
+                ->with('success', "Status pengiriman {$shipment->tracking_number} berhasil diperbarui menjadi {$validated['status']}!");
+        } catch (\Throwable $e) {
+            return redirect()->route('dashboard')
+                ->with('error', 'Gagal memperbarui status: ' . $e->getMessage());
+        }
+    }
+
+    /**
      * Remove the specified shipment (Soft-Delete).
      * Allowed for: HANYA ADMINISTRATOR.
      */

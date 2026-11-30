@@ -121,4 +121,95 @@ class ShipmentWebTest extends TestCase
             'user_id' => $this->admin->id,
         ]);
     }
+
+    public function test_operator_can_transition_shipment_status_via_web(): void
+    {
+        $shipment = Shipment::create([
+            'shipment_number' => 'CT-20261130-1001',
+            'customer_id' => $this->customer->id,
+            'created_by' => $this->operator->id,
+            'carrier_id' => $this->carrier->id,
+            'origin_id' => $this->origin->id,
+            'destination_id' => $this->destination->id,
+            'cargo_type' => 'GENERAL',
+            'current_status' => 'CREATED',
+            'expected_departure' => now(),
+            'expected_arrival' => now()->addDays(3),
+            'estimated_arrival' => now()->addDays(3),
+        ]);
+
+        $response = $this->actingAs($this->operator)
+            ->patch("/shipments/{$shipment->id}/status", [
+                'status' => 'BOOKED',
+                'description' => 'Operator verified booking and slot.',
+            ]);
+
+        $response->assertRedirect('/dashboard');
+        $response->assertSessionHas('success');
+
+        $this->assertDatabaseHas('shipments', [
+            'id' => $shipment->id,
+            'current_status' => 'BOOKED',
+        ]);
+
+        $this->assertDatabaseHas('audit_logs', [
+            'action' => 'STATUS_TRANSITION',
+            'user_id' => $this->operator->id,
+        ]);
+    }
+
+    public function test_customer_cannot_transition_shipment_status_via_web(): void
+    {
+        $shipment = Shipment::create([
+            'shipment_number' => 'CT-20261130-1002',
+            'customer_id' => $this->customer->id,
+            'created_by' => $this->operator->id,
+            'carrier_id' => $this->carrier->id,
+            'origin_id' => $this->origin->id,
+            'destination_id' => $this->destination->id,
+            'cargo_type' => 'GENERAL',
+            'current_status' => 'CREATED',
+            'expected_departure' => now(),
+            'expected_arrival' => now()->addDays(3),
+            'estimated_arrival' => now()->addDays(3),
+        ]);
+
+        $response = $this->actingAs($this->customer)
+            ->patch("/shipments/{$shipment->id}/status", [
+                'status' => 'BOOKED',
+            ]);
+
+        $response->assertStatus(403);
+    }
+
+    public function test_operator_invalid_status_transition_via_web_returns_error(): void
+    {
+        $shipment = Shipment::create([
+            'shipment_number' => 'CT-20261130-1003',
+            'customer_id' => $this->customer->id,
+            'created_by' => $this->operator->id,
+            'carrier_id' => $this->carrier->id,
+            'origin_id' => $this->origin->id,
+            'destination_id' => $this->destination->id,
+            'cargo_type' => 'GENERAL',
+            'current_status' => 'CREATED',
+            'expected_departure' => now(),
+            'expected_arrival' => now()->addDays(3),
+            'estimated_arrival' => now()->addDays(3),
+        ]);
+
+        // Attempting to jump directly from CREATED to DELIVERED
+        $response = $this->actingAs($this->operator)
+            ->patch("/shipments/{$shipment->id}/status", [
+                'status' => 'DELIVERED',
+            ]);
+
+        $response->assertRedirect('/dashboard');
+        $response->assertSessionHas('error');
+
+        $this->assertDatabaseHas('shipments', [
+            'id' => $shipment->id,
+            'current_status' => 'CREATED',
+        ]);
+    }
 }

@@ -159,7 +159,7 @@
     </div>
 </div>
 
-<!-- 5 Maritime KPI Metric Cards with Glowing Waves -->
+<!-- 5 Maritime KPI Metric Cards (Clean Enterprise Layout) -->
 <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
     <!-- Card 1: Total Kontainer -->
     <div class="bg-[#15223c] p-5 rounded-2xl border border-slate-700/80 shadow-lg hover:border-cyan-500/40 transition group relative overflow-hidden flex flex-col justify-between" style="background-color: #15223c !important; border: 1px solid #273854 !important;">
@@ -172,11 +172,12 @@
         <div>
             <div class="text-3xl font-black text-white">{{ number_format($metrics['summary']['total_shipments']) }}</div>
         </div>
-        <!-- Glowing Cyan Wave Sparkline -->
-        <div class="mt-3 pt-1">
-            <svg viewBox="0 0 100 24" class="w-full h-7 text-cyan-400 overflow-visible" fill="none">
-                <path d="M0 18 Q 20 6, 40 16 T 80 12 T 100 8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" class="drop-shadow-[0_0_8px_rgba(34,211,238,0.8)]"/>
-            </svg>
+        <div class="mt-4 pt-3 border-t border-slate-700/60 flex items-center justify-between text-[11px]">
+            <span class="text-slate-400 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-cyan-400 shadow-sm shadow-cyan-400/50"></span>
+                <span>Manifest Terdaftar</span>
+            </span>
+            <span class="font-bold text-cyan-400 font-mono">100% Valid</span>
         </div>
     </div>
 
@@ -191,11 +192,12 @@
         <div>
             <div class="text-3xl font-black text-amber-400">{{ number_format($metrics['summary']['in_transit']) }}</div>
         </div>
-        <!-- Glowing Amber Wave Sparkline -->
-        <div class="mt-3 pt-1">
-            <svg viewBox="0 0 100 24" class="w-full h-7 text-amber-400 overflow-visible" fill="none">
-                <path d="M0 16 Q 25 22, 50 10 T 85 14 T 100 6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" class="drop-shadow-[0_0_8px_rgba(251,191,36,0.8)]"/>
-            </svg>
+        <div class="mt-4 pt-3 border-t border-slate-700/60 flex items-center justify-between text-[11px]">
+            <span class="text-slate-400 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+                <span>Jalur Pelayaran</span>
+            </span>
+            <span class="font-bold text-amber-400 font-mono">AIS Aktif</span>
         </div>
     </div>
 
@@ -210,11 +212,12 @@
         <div>
             <div class="text-3xl font-black text-emerald-400">{{ number_format($metrics['summary']['delivered']) }}</div>
         </div>
-        <!-- Glowing Emerald Wave Sparkline -->
-        <div class="mt-3 pt-1">
-            <svg viewBox="0 0 100 24" class="w-full h-7 text-emerald-400 overflow-visible" fill="none">
-                <path d="M0 20 Q 20 10, 45 15 T 75 8 T 100 12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" class="drop-shadow-[0_0_8px_rgba(52,211,153,0.8)]"/>
-            </svg>
+        <div class="mt-4 pt-3 border-t border-slate-700/60 flex items-center justify-between text-[11px]">
+            <span class="text-slate-400 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-sm shadow-emerald-400/50"></span>
+                <span>Pelabuhan Tujuan</span>
+            </span>
+            <span class="font-bold text-emerald-400 font-mono">Tuntas Sandar</span>
         </div>
     </div>
 
@@ -229,11 +232,12 @@
         <div>
             <div class="text-3xl font-black text-rose-500">{{ number_format($metrics['summary']['delayed']) }}</div>
         </div>
-        <!-- Glowing Coral/Rose Wave Sparkline -->
-        <div class="mt-3 pt-1">
-            <svg viewBox="0 0 100 24" class="w-full h-7 text-rose-500 overflow-visible" fill="none">
-                <path d="M0 14 Q 25 8, 50 18 T 80 10 T 100 16" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" class="drop-shadow-[0_0_8px_rgba(244,63,94,0.8)]"/>
-            </svg>
+        <div class="mt-4 pt-3 border-t border-slate-700/60 flex items-center justify-between text-[11px]">
+            <span class="text-slate-400 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-rose-400 shadow-sm shadow-rose-400/50"></span>
+                <span>Rasio Keterlambatan</span>
+            </span>
+            <span class="font-bold text-rose-400 font-mono">{{ $metrics['summary']['delay_rate_percentage'] ?? 0 }}% Kargo</span>
         </div>
     </div>
 
@@ -248,11 +252,12 @@
         <div>
             <div class="text-3xl font-black text-purple-400">{{ number_format($metrics['summary']['open_exceptions']) }}</div>
         </div>
-        <!-- Glowing Lavender Wave Sparkline -->
-        <div class="mt-3 pt-1">
-            <svg viewBox="0 0 100 24" class="w-full h-7 text-purple-400 overflow-visible" fill="none">
-                <path d="M0 18 Q 30 12, 55 20 T 80 8 T 100 14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" class="drop-shadow-[0_0_8px_rgba(192,132,252,0.8)]"/>
-            </svg>
+        <div class="mt-4 pt-3 border-t border-slate-700/60 flex items-center justify-between text-[11px]">
+            <span class="text-slate-400 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-purple-400 shadow-sm shadow-purple-400/50"></span>
+                <span>Kendala Lapangan</span>
+            </span>
+            <span class="font-bold text-purple-400 font-mono">Perlu Atensi</span>
         </div>
     </div>
 </div>
@@ -263,9 +268,21 @@
         <div>
             <div class="flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping"></span>
-                <h2 class="text-lg font-black tracking-tight text-white">Fleet Telemetry (Simulated AIS)</h2>
+                <h2 class="text-lg font-black tracking-tight text-white">
+                    @if($user && $user->isCustomer())
+                        Armada Kapal Pengangkut Kargo Anda (Live AIS)
+                    @else
+                        Fleet Telemetry (Global Simulated AIS)
+                    @endif
+                </h2>
             </div>
-            <p class="text-xs text-slate-400 mt-0.5">Pembaruan koordinat kapal disimulasikan melalui scheduler berkala atau integrasi REST API (<code class="text-cyan-300">/api/integrations/vessel-positions</code>)</p>
+            <p class="text-xs text-slate-400 mt-0.5">
+                @if($user && $user->isCustomer())
+                    Memantau posisi koordinat AIS kapal kontainer yang sedang membawa muatan kargo milik <span class="text-cyan-300 font-semibold">{{ $user->name }}</span>.
+                @else
+                    Pembaruan koordinat seluruh armada kapal kargo global disimulasikan melalui scheduler berkala atau integrasi REST API (<code class="text-cyan-300">/api/integrations/vessel-positions</code>).
+                @endif
+            </p>
         </div>
         <div>
             @if(!empty($metrics['summary']['latest_ais_sync']))
@@ -644,6 +661,31 @@
                                     <span>&rarr;</span>
                                 </a>
 
+                                @if(Auth::check() && (Auth::user()->isOperator() || Auth::user()->isAdmin()))
+                                    @php
+                                        $nextStatusMap = [
+                                            'CREATED' => 'BOOKED',
+                                            'BOOKED' => 'PICKED_UP',
+                                            'PICKED_UP' => 'IN_TRANSIT',
+                                            'IN_TRANSIT' => 'DELIVERED',
+                                        ];
+                                        $nextStatus = $nextStatusMap[$shipment->current_status] ?? null;
+                                    @endphp
+
+                                    @if($nextStatus)
+                                        <button type="button"
+                                                onclick="openStatusModal('{{ $shipment->id }}', '{{ $shipment->tracking_number }}', '{{ $shipment->current_status }}', '{{ $nextStatus }}')"
+                                                title="Perbarui Status Kargo (Linear Lifecycle)"
+                                                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-indigo-950/70 hover:bg-indigo-600 text-indigo-300 hover:text-white font-bold text-xs border border-indigo-800/80 transition cursor-pointer">
+                                            <span>⚡ Ubah Status</span>
+                                        </button>
+                                    @else
+                                        <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-950/40 text-emerald-400 font-mono text-[10px] border border-emerald-900/60" title="Status Terminal Terkunci">
+                                            🔒 Selesai
+                                        </span>
+                                    @endif
+                                @endif
+
                                 @if(Auth::check() && Auth::user()->isAdmin())
                                     <form method="POST" action="{{ route('shipments.destroy', $shipment->id) }}"
                                           onsubmit="return confirm('Apakah Anda yakin ingin menghapus (Soft Delete) pengiriman {{ $shipment->tracking_number }}? Aksi ini akan dicatat ke Jejak Audit.');"
@@ -1007,6 +1049,93 @@
         </form>
     </div>
 </div>
+
+<!-- Modal Update Status Kargo (Operator & Administrator Lifecycle State Machine) -->
+<div id="updateStatusModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-[#15223c] rounded-3xl border border-slate-700 shadow-2xl max-w-lg w-full p-6 space-y-5 animate-in fade-in zoom-in duration-200 text-white">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div>
+                <h3 class="text-lg font-black text-white flex items-center gap-2">
+                    <span>⚡</span> <span>Update Status Pengiriman</span>
+                </h3>
+                <p class="text-xs text-slate-400 mt-0.5">Dikendalikan oleh aturan bisnis siklus hidup kargo (Backend Lifecycle)</p>
+            </div>
+            <button type="button" onclick="closeStatusModal()"
+                    class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center font-bold text-lg transition">
+                &times;
+            </button>
+        </div>
+
+        <form id="updateStatusForm" method="POST" action="" class="space-y-4 text-xs">
+            @csrf
+            @method('PATCH')
+            <input type="hidden" name="status" id="modal-next-status-input" value="">
+
+            <!-- Shipment Info & Visual Transition -->
+            <div class="p-4 rounded-2xl bg-[#0d172c] border border-slate-700 space-y-3">
+                <div class="flex items-center justify-between text-slate-300">
+                    <span class="text-slate-400 font-bold">Nomor Kargo:</span>
+                    <span id="modal-shipment-number" class="font-mono font-black text-cyan-400 text-sm">CT-XXXX</span>
+                </div>
+
+                <div class="pt-2 border-t border-slate-800">
+                    <span class="text-slate-400 font-bold block mb-1.5">Alur Transisi Status Resmi:</span>
+                    <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-[10px] text-slate-400">Saat ini:</span>
+                            <span id="modal-current-status-badge" class="px-2 py-0.5 rounded-md font-mono font-bold text-[11px] bg-slate-800 text-slate-200">CREATED</span>
+                        </div>
+                        <span class="text-cyan-400 font-black text-sm">&rarr;</span>
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-[10px] text-cyan-300">Target:</span>
+                            <span id="modal-next-status-badge" class="px-2.5 py-0.5 rounded-md font-mono font-black text-[11px] bg-cyan-950 text-cyan-300 border border-cyan-700">BOOKED</span>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="text-[10px] text-slate-400 leading-relaxed italic">
+                    ℹ️ Transisi status divalidasi ketat di backend. Alur sah: <b>CREATED &rarr; BOOKED &rarr; PICKED_UP &rarr; IN_TRANSIT &rarr; DELIVERED</b>. Status terminal (DELIVERED) tidak dapat diubah kembali.
+                </p>
+            </div>
+
+            <!-- Operational Notes -->
+            <div>
+                <label class="block font-bold text-slate-300 mb-1">Catatan Operasional / Keterangan Event (Opsional)</label>
+                <textarea name="description" id="modal-status-description" rows="2"
+                          placeholder="Misal: Kontainer telah diinspeksi dan diverifikasi di pelabuhan muat."
+                          class="w-full px-3 py-2 rounded-xl border border-slate-700 bg-[#0d172c] font-medium text-white placeholder-slate-500 focus:ring-2 focus:ring-cyan-500 focus:outline-none"></textarea>
+            </div>
+
+            <div class="pt-3 border-t border-slate-800 flex items-center justify-end gap-2.5">
+                <button type="button" onclick="closeStatusModal()"
+                        class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold transition">
+                    Batal
+                </button>
+                <button type="submit"
+                        class="px-5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white font-bold shadow-lg shadow-cyan-500/25 transition flex items-center gap-1.5 cursor-pointer">
+                    <span>⚡ Konfirmasi Transisi Status</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openStatusModal(shipmentId, trackingNumber, currentStatus, nextStatus) {
+        const form = document.getElementById('updateStatusForm');
+        form.action = `/shipments/${shipmentId}/status`;
+        document.getElementById('modal-shipment-number').textContent = trackingNumber;
+        document.getElementById('modal-current-status-badge').textContent = currentStatus;
+        document.getElementById('modal-next-status-badge').textContent = nextStatus;
+        document.getElementById('modal-next-status-input').value = nextStatus;
+        document.getElementById('modal-status-description').value = `Status kargo beralih dari ${currentStatus} ke ${nextStatus}.`;
+        document.getElementById('updateStatusModal').classList.remove('hidden');
+    }
+
+    function closeStatusModal() {
+        document.getElementById('updateStatusModal').classList.add('hidden');
+    }
+</script>
 @endif
 
 <!-- Chart.js Initialization Script -->

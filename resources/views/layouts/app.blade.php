@@ -99,32 +99,41 @@
                 @if($currentUser?->isCustomer())
                     <!-- Customer View Navigation -->
                     <div class="text-[10px] uppercase font-bold tracking-wider text-cyan-400 px-3 pt-2 pb-1">
-                        Portal Pelanggan Kargo
+                        Menu Utama Pelanggan
                     </div>
 
-                    <!-- Customer My Cargo -->
+                    <!-- Customer Dashboard -->
                     <a href="{{ route('dashboard') }}"
-                       class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('dashboard', 'home') ? 'bg-cyan-600 text-white shadow-md shadow-cyan-600/30 font-bold' : 'text-slate-400 hover:text-white hover:bg-slate-800' }}">
+                       class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('dashboard', 'home') ? 'bg-cyan-600 text-white shadow-md shadow-cyan-600/30 font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800' }}">
                         <svg class="w-4 h-4 text-cyan-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
                         </svg>
-                        <span>Kargo & Kontainer Saya</span>
+                        <div class="flex flex-col">
+                            <span>Dashboard</span>
+                            <span class="text-[9px] font-normal text-slate-400">Ringkasan & Daftar Kargo</span>
+                        </div>
                     </a>
 
-                    <!-- Tracking Map -->
+                    <!-- Dedicated Tracking Feature -->
                     <a href="{{ route('tracking.map') }}"
-                       class="flex items-center justify-between px-3 py-2.5 rounded-xl transition {{ request()->routeIs('tracking.map', 'tracking.index', 'tracking.track') ? 'bg-cyan-600 text-white shadow-md shadow-cyan-600/30 font-bold' : 'text-slate-400 hover:text-white hover:bg-slate-800' }}">
+                       class="flex items-center justify-between px-3 py-2.5 rounded-xl transition {{ request()->routeIs('tracking.map', 'tracking.index', 'tracking.track') ? 'bg-cyan-600 text-white shadow-md shadow-cyan-600/30 font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800' }}">
                         <div class="flex items-center gap-3">
                             <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
                             </svg>
-                            <span>Peta Pelacakan Kargo</span>
+                            <div class="flex flex-col">
+                                <span>Tracking Kargo</span>
+                                <span class="text-[9px] font-normal text-cyan-300">Peta Satelit AIS & Rute</span>
+                            </div>
                         </div>
+                        <span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded-full bg-cyan-950 text-cyan-300 border border-cyan-800">
+                            PETA
+                        </span>
                     </a>
 
                     <!-- Customer Notifications -->
                     <a href="{{ route('notifications.index') }}"
-                       class="flex items-center justify-between px-3 py-2.5 rounded-xl transition {{ request()->routeIs('notifications.*') ? 'bg-cyan-600 text-white shadow-md shadow-cyan-600/30 font-bold' : 'text-slate-400 hover:text-white hover:bg-slate-800' }}">
+                       class="flex items-center justify-between px-3 py-2.5 rounded-xl transition {{ request()->routeIs('notifications.*') ? 'bg-cyan-600 text-white shadow-md shadow-cyan-600/30 font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800' }}">
                         <div class="flex items-center gap-3">
                             <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
@@ -140,11 +149,23 @@
 
                     <!-- Maritime Glossary Guide -->
                     <a href="{{ route('dashboard') }}#maritime-glossary"
-                       class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                       class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800 transition">
                         <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                         </svg>
                         <span>Panduan & Glosarium</span>
+                    </a>
+
+                    <!-- Database Architecture & ERD Diagram -->
+                    <a href="{{ route('erd.index') }}"
+                       class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('erd.*') ? 'bg-cyan-600 text-white shadow-md shadow-cyan-600/30 font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800' }}">
+                        <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2 1.5 3 3.5 3h9c2 0 3.5-1 3.5-3V7c0-2-1.5-3-3.5-3h-9C5.5 4 4 5 4 7zM9 4v16M4 11h16"/>
+                        </svg>
+                        <div class="flex flex-col">
+                            <span>Arsitektur ERD Data</span>
+                            <span class="text-[9px] font-normal text-slate-400">12 Tabel & Relasi Basis Data</span>
+                        </div>
                     </a>
 
                 @elseif($currentUser?->isOperator())
@@ -155,21 +176,27 @@
 
                     <!-- Dashboard -->
                     <a href="{{ route('dashboard') }}"
-                       class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('dashboard', 'home') ? 'bg-cyan-600 text-white shadow-md shadow-cyan-600/30 font-bold' : 'text-slate-400 hover:text-white hover:bg-slate-800' }}">
+                       class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('dashboard', 'home') ? 'bg-cyan-600 text-white shadow-md shadow-cyan-600/30 font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800' }}">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
                         </svg>
-                        <span>Dashboard Operasional</span>
+                        <div class="flex flex-col">
+                            <span>Dashboard</span>
+                            <span class="text-[9px] font-normal text-slate-400">Ringkasan Operasional</span>
+                        </div>
                     </a>
 
-                    <!-- Live AIS Fleet Map -->
+                    <!-- Dedicated Tracking Feature -->
                     <a href="{{ route('tracking.map') }}"
-                       class="flex items-center justify-between px-3 py-2.5 rounded-xl transition {{ request()->routeIs('tracking.map', 'tracking.index', 'tracking.track') ? 'bg-cyan-600 text-white shadow-md shadow-cyan-600/30 font-bold' : 'text-slate-400 hover:text-white hover:bg-slate-800' }}">
+                       class="flex items-center justify-between px-3 py-2.5 rounded-xl transition {{ request()->routeIs('tracking.map', 'tracking.index', 'tracking.track') ? 'bg-cyan-600 text-white shadow-md shadow-cyan-600/30 font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800' }}">
                         <div class="flex items-center gap-3">
                             <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
                             </svg>
-                            <span>Peta Kapal & AIS Radar</span>
+                            <div class="flex flex-col">
+                                <span>Tracking Kargo</span>
+                                <span class="text-[9px] font-normal text-cyan-300">Peta Kapal & AIS Radar</span>
+                            </div>
                         </div>
                         <span class="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.2 rounded-full bg-cyan-500/20 text-cyan-400 border border-cyan-500/40">
                             LIVE
@@ -178,7 +205,7 @@
 
                     <!-- Vessels Fleet -->
                     <a href="{{ route('dashboard') }}#vessels-section"
-                       class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                       class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800 transition">
                         <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 17l1.5-9h15L21 17M3 17l2 4h14l2-4M3 17h18M6 8V4h4v4m4-4h4v4"/>
                         </svg>
@@ -187,7 +214,7 @@
 
                     <!-- Shipments List -->
                     <a href="{{ route('dashboard') }}#shipments-table"
-                       class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                       class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800 transition">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
                         </svg>
@@ -200,7 +227,7 @@
 
                     <!-- Exceptions -->
                     <a href="{{ route('dashboard') }}#exceptions-section"
-                       class="flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                       class="flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800 transition">
                         <div class="flex items-center gap-3">
                             <svg class="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
@@ -211,7 +238,7 @@
 
                     <!-- Notifications -->
                     <a href="{{ route('notifications.index') }}"
-                       class="flex items-center justify-between px-3 py-2.5 rounded-xl transition {{ request()->routeIs('notifications.*') ? 'bg-cyan-600 text-white shadow-md shadow-cyan-600/30 font-bold' : 'text-slate-400 hover:text-white hover:bg-slate-800' }}">
+                       class="flex items-center justify-between px-3 py-2.5 rounded-xl transition {{ request()->routeIs('notifications.*') ? 'bg-cyan-600 text-white shadow-md shadow-cyan-600/30 font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800' }}">
                         <div class="flex items-center gap-3">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
@@ -227,11 +254,23 @@
 
                     <!-- Audit Logs for Operator -->
                     <a href="{{ route('audit.index') }}"
-                       class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('audit.*') ? 'bg-cyan-600 text-white shadow-md font-bold' : 'text-slate-400 hover:text-white hover:bg-slate-800' }}">
+                       class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('audit.*') ? 'bg-cyan-600 text-white shadow-md font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800' }}">
                         <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                         </svg>
                         <span>Jejak Audit</span>
+                    </a>
+
+                    <!-- Database Architecture & ERD Diagram -->
+                    <a href="{{ route('erd.index') }}"
+                       class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('erd.*') ? 'bg-cyan-600 text-white shadow-md shadow-cyan-600/30 font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800' }}">
+                        <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2 1.5 3 3.5 3h9c2 0 3.5-1 3.5-3V7c0-2-1.5-3-3.5-3h-9C5.5 4 4 5 4 7zM9 4v16M4 11h16"/>
+                        </svg>
+                        <div class="flex flex-col">
+                            <span>Arsitektur ERD Data</span>
+                            <span class="text-[9px] font-normal text-slate-400">12 Tabel & Relasi Basis Data</span>
+                        </div>
                     </a>
 
                 @else
@@ -242,21 +281,27 @@
 
                     <!-- Dashboard -->
                     <a href="{{ route('dashboard') }}"
-                       class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('dashboard', 'home') ? 'bg-purple-600 text-white shadow-md shadow-purple-600/30 font-bold' : 'text-slate-400 hover:text-white hover:bg-slate-800' }}">
+                       class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('dashboard', 'home') ? 'bg-purple-600 text-white shadow-md shadow-purple-600/30 font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800' }}">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
                         </svg>
-                        <span>Dashboard Eksekutif</span>
+                        <div class="flex flex-col">
+                            <span>Dashboard</span>
+                            <span class="text-[9px] font-normal text-slate-400">Ringkasan Sistem Eksekutif</span>
+                        </div>
                     </a>
 
-                    <!-- Live AIS Fleet Map -->
+                    <!-- Dedicated Tracking Feature -->
                     <a href="{{ route('tracking.map') }}"
-                       class="flex items-center justify-between px-3 py-2.5 rounded-xl transition {{ request()->routeIs('tracking.map', 'tracking.index', 'tracking.track') ? 'bg-purple-600 text-white shadow-md shadow-purple-600/30 font-bold' : 'text-slate-400 hover:text-white hover:bg-slate-800' }}">
+                       class="flex items-center justify-between px-3 py-2.5 rounded-xl transition {{ request()->routeIs('tracking.map', 'tracking.index', 'tracking.track') ? 'bg-purple-600 text-white shadow-md shadow-purple-600/30 font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800' }}">
                         <div class="flex items-center gap-3">
                             <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
                             </svg>
-                            <span>Peta Maritim Global</span>
+                            <div class="flex flex-col">
+                                <span>Tracking Kargo</span>
+                                <span class="text-[9px] font-normal text-cyan-300">Peta Maritim Global AIS</span>
+                            </div>
                         </div>
                         <span class="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.2 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/40">
                             GLOBAL
@@ -319,6 +364,18 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                         </svg>
                         <span>Jejak Audit Sistem (Audit Trail)</span>
+                    </a>
+
+                    <!-- Database Architecture & ERD Diagram -->
+                    <a href="{{ route('erd.index') }}"
+                       class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('erd.*') ? 'bg-purple-600 text-white shadow-md shadow-purple-600/30 font-bold' : 'text-slate-400 hover:text-white hover:bg-slate-800' }}">
+                        <svg class="w-4 h-4 text-purple-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2 1.5 3 3.5 3h9c2 0 3.5-1 3.5-3V7c0-2-1.5-3-3.5-3h-9C5.5 4 4 5 4 7zM9 4v16M4 11h16"/>
+                        </svg>
+                        <div class="flex flex-col">
+                            <span>Arsitektur ERD Data</span>
+                            <span class="text-[9px] font-normal text-slate-400">12 Tabel & Relasi Basis Data</span>
+                        </div>
                     </a>
                 @endif
             </nav>
@@ -436,12 +493,20 @@
 
                 <div class="h-6 w-px bg-slate-800"></div>
 
-                <!-- Direct Quick Action: Track Map -->
-                <a href="{{ route('tracking.map') }}"
-                   class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#172542] hover:bg-[#1e3052] text-cyan-300 font-bold text-xs border border-cyan-700/50 transition">
-                    <span>🗺️</span>
-                    <span>Peta Laut Global</span>
-                </a>
+                <!-- Direct Quick Action: Toggle Between Dashboard & Tracking -->
+                @if(request()->routeIs('tracking.*'))
+                    <a href="{{ route('dashboard') }}"
+                       class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs shadow-md shadow-cyan-600/30 transition">
+                        <span>📊</span>
+                        <span>Ke Dashboard</span>
+                    </a>
+                @else
+                    <a href="{{ route('tracking.map') }}"
+                       class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#172542] hover:bg-[#1e3052] text-cyan-300 font-bold text-xs border border-cyan-700/50 transition">
+                        <span>🗺️</span>
+                        <span>Tracking Kargo</span>
+                    </a>
+                @endif
 
                 @if(Auth::check())
                     @php

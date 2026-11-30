@@ -1,0 +1,429 @@
+// ====================================================================
+// CARGOTRACE - ENTERPRISE MARITIME LOGISTICS & FLEET VISIBILITY
+// FORMAT: DBML (Database Markup Language) untuk https://dbdiagram.io
+// Cara Pakai: 
+// 1. Kunjungi https://dbdiagram.io
+// 2. Tempel seluruh kode di bawah ini ke editor sebelah kiri
+// 3. Diagram interaktif otomatis di-render rapi dan terkelompok
+// 4. Klik "Export" di kanan atas -> Pilih "Export to PNG" atau "Export to PDF"
+// ====================================================================
+
+// ====================================================================
+// 1. MASTER DATA: PENGGUNA, OPERATOR LOGISTIK & PELABUHAN GLOBAL
+// ====================================================================
+
+Table users {
+  id bigint [pk, increment]
+  name varchar(150) [not null, note: 'Nama Pengguna / PIC Perusahaan Kargo']
+  email varchar(191) [unique, not null, note: 'Email unik login']
+  email_verified_at timestamp [note: 'Waktu verifikasi email']
+  password varchar(255) [not null, note: 'Bcrypt hashed password']
+  role user_role [not null, default: 'CUSTOMER', note: 'ADMIN / OPERATOR / CUSTOMER']
+  phone varchar(30) [note: 'Nomor telepon operasional / WhatsApp']
+  remember_token varchar(100)
+  created_at timestamp
+  updated_at timestamp
+
+  indexes { 
+    role 
+    email
+  }
+  note: 'Master akun dan pembatasan wewenang (RBAC: Admin, Operator, Customer)'
+}
+
+Table carriers {
+  id bigint [pk, increment]
+  code varchar(20) [unique, not null, note: 'Kode unik carrier (MSK, EMC, MSC)']
+  name varchar(150) [not null, note: 'Nama maskapai pelayaran (Maersk, Evergreen)']
+  contact_email varchar(191) [note: 'Email hotline carrier']
+  contact_phone varchar(50) [note: 'Telepon operasional carrier']
+  is_active boolean [not null, default: true, note: 'Status keaktifan kontrak']
+  created_at timestamp
+  updated_at timestamp
+  deleted_at timestamp [note: 'Soft delete untuk arsip kepatuhan logistik']
+
+  indexes { 
+    code
+    name
+    is_active 
+  }
+  note: 'Master operator pelayaran maritim internasional'
+}
+
+Table locations {
+  id bigint [pk, increment]
+  code varchar(20) [unique, not null, note: 'Kode UN/LOCODE unik dunia (IDTPP, SGSIN, NLRTM)']
+  name varchar(150) [not null, note: 'Nama pelabuhan / terminal kontainer']
+  type location_type [not null, default: 'PORT', note: 'PORT / AIRPORT / WAREHOUSE / HUB / CUSTOMS']
+  city varchar(100) [not null, note: 'Kota lokasi']
+  country varchar(100) [not null, note: 'Negara pelabuhan']
+  currency_code varchar(3) [note: 'Mata uang pabean negara pelabuhan (IDR, EUR, SGD, USD)']
+  currency_symbol varchar(10) [note: 'Simbol valuta lokal (Rp, €, S$, $)']
+  latitude decimal(10,7) [not null, note: 'Koordinat lintang geografis']
+  longitude decimal(10,7) [not null, note: 'Koordinat bujur geografis']
+  created_at timestamp
+  updated_at timestamp
+  deleted_at timestamp [note: 'Soft delete untuk arsip pelabuhan']
+
+  indexes { 
+    code
+    type
+    city
+    country 
+  }
+  note: 'Master 50 pelabuhan dunia UN/LOCODE dan penetapan yurisdiksi valuta pabean'
+}
+
+Table system_settings {
+  id bigint [pk, increment]
+  key varchar(100) [unique, not null, note: 'Kunci konfigurasi (delay_threshold_low, delay_threshold_medium)']
+  value varchar(255) [not null, note: 'Nilai konfigurasi (6.0, 24.0)']
+  description varchar(255) [note: 'Penjelasan parameter sistem']
+  updated_at timestamp
+  
+  indexes {
+    key
+  }
+  note: 'Konfigurasi dinamis threshold keterlambatan (LOW, MEDIUM, HIGH)'
+}
+
+// ====================================================================
+// 2. FLEET TELEMETRY & RADAR SATELIT AIS
+// ====================================================================
+
+Table vessels {
+  id bigint [pk, increment]
+  carrier_id bigint [note: 'FK ke carriers (nullable jika sewa lepas)']
+  name varchar(150) [not null, note: 'Nama kapal kontainer (Ever Given, Madrid Maersk)']
+  imo_number varchar(20) [unique, not null, note: 'Nomor identifikasi maritim internasional unik']
+  mmsi varchar(20) [unique, note: 'Maritime Mobile Service Identity']
+  flag_country varchar(100) [not null, note: 'Negara bendera kapal']
+  vessel_type varchar(50) [not null, default: 'Container Ship']
+  capacity_teu int [note: 'Kapasitas muatan kontainer 20-kaki']
+  status varchar(50) [not null, default: 'UNDERWAY', note: 'UNDERWAY / MOORED / ANCHORED']
+  last_latitude decimal(10,7) [note: 'Denormalisasi koordinat satelit terkini']
+  last_longitude decimal(10,7) [note: 'Denormalisasi koordinat satelit terkini']
+  last_speed_knots decimal(5,2) [note: 'Kecepatan kapal terkini (knot)']
+  last_heading_degrees decimal(5,2) [note: 'Arah haluan navigasi (derajat)']
+  last_position_at timestamp [note: 'Waktu ping satelit AIS terkini']
+  created_at timestamp
+  updated_at timestamp
+  deleted_at timestamp
+
+  indexes { 
+    imo_number
+    status 
+  }
+  note: 'Master armada kapal kontainer global'
+}
+
+Table vessel_positions {
+  id bigint [pk, increment]
+  vessel_id bigint [not null, note: 'FK ke vessels']
+  latitude decimal(10,7) [not null, note: 'Titik koordinat AIS satelit']
+  longitude decimal(10,7) [not null, note: 'Titik koordinat AIS satelit']
+  speed_knots decimal(5,2) [note: 'Kecepatan kapal (knot)']
+  heading_degrees decimal(5,2) [note: 'Derajat kompas kapal']
+  status varchar(50) [not null, note: 'Status navigasi maritim']
+  source varchar(50) [not null, default: 'SIMULATED_AIS', note: 'Sumber data (AIS/REST API)']
+  recorded_at timestamp [not null, note: 'Waktu perekaman posisi']
+  created_at timestamp
+  updated_at timestamp
+
+  indexes { 
+    (vessel_id, recorded_at) 
+  }
+  note: 'Log telemetri posisi GPS/AIS kapal berurutan (Time-series)'
+}
+
+// ====================================================================
+// 3. TRANSAKSI KARGO & MANIFES PABEAN
+// ====================================================================
+
+Table shipments {
+  id bigint [pk, increment]
+  shipment_number varchar(50) [unique, not null, note: 'Nomor resi pabean resmi unik (CT-YYYYMMDD-XXXX)']
+  container_number varchar(50) [note: 'Nomor identifikasi fisik kontainer (MSKU-..., EMCU-...)']
+  customer_id bigint [not null, note: 'FK ke users (Pemilik kargo - role CUSTOMER)']
+  created_by bigint [not null, note: 'FK ke users (Operator pembuat kargo - role OPERATOR/ADMIN)']
+  carrier_id bigint [not null, note: 'FK ke carriers (Ekspedisi pengangkut)']
+  vessel_id bigint [note: 'FK ke vessels (Kapal pengangkut, nullable jika via darat/udara)']
+  origin_id bigint [not null, note: 'FK ke locations (Pelabuhan Asal Muat / POL)']
+  destination_id bigint [not null, note: 'FK ke locations (Pelabuhan Tujuan Bongkar / POD)']
+  current_location_id bigint [note: 'FK ke locations (Pelabuhan saat ini. NULL saat kapal berlayar di laut lepas)']
+  cargo_type varchar(100) [not null, note: 'Kategori barang (GENERAL, REEFER, HAZMAT, FRAGILE, OVERSIZED)']
+  total_weight_kg decimal(10,2) [not null, default: 0.00, note: 'Denormalisasi dari shipment_items demi performa query cepat']
+  total_volume_cbm decimal(10,2) [not null, default: 0.00, note: 'Volume kubikasi total kontainer']
+  total_declared_value decimal(14,2) [not null, default: 0.00, note: 'Denormalisasi nilai barang USD dari shipment_items']
+  currency varchar(3) [not null, default: 'USD', note: 'Mata uang invoice dasar manifes']
+  current_status shipment_status [not null, default: 'CREATED', note: 'Status lifecycle: CREATED -> BOOKED -> PICKED_UP -> IN_TRANSIT -> DELIVERED']
+  expected_departure datetime [not null, note: 'Jadwal Keberangkatan Rencana (ETD)']
+  expected_arrival datetime [not null, note: 'Jadwal Kedatangan Rencana Resmi (ETA)']
+  estimated_arrival datetime [not null, note: 'Estimasi Kedatangan Dinamis AIS Berdasarkan Kecepatan Laut']
+  actual_arrival datetime [note: 'Waktu Faktual Kargo Tiba di Pelabuhan Tujuan (DELIVERED)']
+  is_delayed boolean [not null, default: false, note: 'Denormalisasi status keterlambatan untuk instant filtering']
+  delay_hours decimal(8,2) [not null, default: 0.00, note: 'Denormalisasi durasi selisih jam keterlambatan']
+  delay_severity delay_severity [not null, default: 'NONE', note: 'Klasifikasi keparahan delay (NONE, LOW, MEDIUM, HIGH)']
+  created_at timestamp
+  updated_at timestamp
+  deleted_at timestamp [note: 'Soft delete untuk kepatuhan arsip kontrak dagang']
+
+  indexes {
+    shipment_number
+    container_number
+    (customer_id, current_status)
+    (current_status, carrier_id)
+    expected_arrival
+    estimated_arrival
+    (is_delayed, delay_severity)
+  }
+  note: 'Entitas sentral pengiriman kargo dan pergerakan logistik maritim'
+}
+
+Table shipment_items {
+  id bigint [pk, increment]
+  shipment_id bigint [not null, note: 'FK ke shipments (Cascade on Delete)']
+  item_name varchar(200) [not null, note: 'Deskripsi nama komoditas barang']
+  hs_code varchar(30) [note: 'Harmonized System Code penetapan pos tarif bea cukai']
+  quantity int [not null, default: 1, note: 'Jumlah satuan unit kemasan']
+  weight_kg decimal(8,2) [not null, default: 0.00, note: 'Berat barang per unit']
+  unit_price decimal(12,2) [not null, default: 0.00, note: 'Harga satuan dalam USD']
+  total_price decimal(14,2) [not null, default: 0.00, note: 'Subtotal nilai barang dalam USD (quantity * unit_price)']
+  length_cm decimal(8,2)
+  width_cm decimal(8,2)
+  height_cm decimal(8,2)
+  created_at timestamp
+  updated_at timestamp
+
+  indexes { 
+    shipment_id 
+    hs_code
+  }
+  note: 'Detail komoditas manifes kargo dalam kontainer'
+}
+
+// ====================================================================
+// 4. LINIMASA PERJALANAN & PENANGANAN INSIDEN
+// ====================================================================
+
+Table tracking_events {
+  id bigint [pk, increment]
+  shipment_id bigint [not null, note: 'FK ke shipments (Restrict on Delete)']
+  location_id bigint [note: 'FK ke locations (Pelabuhan checkpoint / selat maritim, nullable)']
+  event_type tracking_event_type [not null, note: 'Tipe peristiwa linimasa perjalanan']
+  event_time datetime [not null, note: 'Waktu aktual peristiwa terjadi']
+  latitude decimal(10,7) [note: 'Koordinat lintang sensor GPS/AIS']
+  longitude decimal(10,7) [note: 'Koordinat bujur sensor GPS/AIS']
+  description text [not null, note: 'Catatan deskripsi operasional lapangan / AIS']
+  weather_condition varchar(100) [note: 'Kondisi cuaca laut Open-Meteo API']
+  weather_temp_c decimal(5,2) [note: 'Suhu maritim (°C)']
+  created_by bigint [not null, note: 'FK ke users (Aktor operator pencatat peristiwa)']
+  created_at timestamp
+  updated_at timestamp
+
+  indexes { 
+    (shipment_id, event_time) 
+    event_type
+  }
+  note: 'Riwayat linimasa perjalanan kargo bersifat Append-Only (Immutable)'
+}
+
+Table shipment_exceptions {
+  id bigint [pk, increment]
+  shipment_id bigint [not null, note: 'FK ke shipments (Restrict on Delete)']
+  tracking_event_id bigint [note: 'FK ke tracking_events (Nullable, karena kendala bisa administratif pabean)']
+  exception_type exception_type [not null, note: 'Jenis gangguan operasional']
+  severity exception_severity [not null, default: 'MEDIUM', note: 'Tingkat keparahan gangguan']
+  status exception_status [not null, default: 'OPEN', note: 'Status penanganan (OPEN -> INVESTIGATING -> RESOLVED)']
+  impact_hours decimal(8,2) [not null, default: 0.00, note: 'Estimasi penambahan waktu delay (jam)']
+  description text [not null, note: 'Penjelasan rincian kendala lapangan']
+  detected_at datetime [not null, note: 'Waktu awal gangguan terdeteksi']
+  resolved_at datetime [note: 'Waktu tuntas kendala (NULL jika belum selesai)']
+  resolution_notes text [note: 'Tindakan penanganan operator']
+  reported_by bigint [not null, note: 'FK ke users (Operator pelapor kendala)']
+  resolved_by bigint [note: 'FK ke users (Operator penuntas kendala, NULL jika masih OPEN)']
+  created_at timestamp
+  updated_at timestamp
+
+  indexes { 
+    (shipment_id, status) 
+    exception_type
+    severity
+  }
+  note: 'Pencatatan kendala operasional, kepabeanan, dan cuaca laut maritim'
+}
+
+// ====================================================================
+// 5. NOTIFIKASI & JEJAK AUDIT KEPATUHAN
+// ====================================================================
+
+Table notifications {
+  id bigint [pk, increment]
+  user_id bigint [not null, note: 'FK ke users (Penerima notifikasi, Cascade on Delete)']
+  title varchar(150) [not null, note: 'Judul notifikasi pemberitahuan']
+  message text [not null, note: 'Isi ringkas informasi status']
+  type varchar(50) [not null, default: 'INFO', note: 'INFO / WARNING / SUCCESS / DANGER']
+  data longtext [note: 'JSON payload (menyimpan shipment_id, tracking_number, action_url)']
+  read_at timestamp [note: 'Waktu dibaca (NULL = belum dibaca)']
+  created_at timestamp
+  updated_at timestamp
+
+  indexes { 
+    (user_id, read_at) 
+    (user_id, created_at)
+  }
+  note: 'In-app notification system dengan tautan ke kargo terkait'
+}
+
+Table audit_logs {
+  id bigint [pk, increment]
+  user_id bigint [note: 'FK ke users (Aktor pengubah data, NULL jika aksi sistem)']
+  action varchar(100) [not null, note: 'Nama aksi penting (SHIPMENT_CREATED, STATUS_TRANSITION, SHIPMENT_DELETED, dll)']
+  entity_type varchar(100) [not null, note: 'Polymorphic Class Model (App\\Models\\Shipment, App\\Models\\User, dll)']
+  entity_id bigint [note: 'ID rekaman entitas yang diubah']
+  old_values longtext [note: 'JSON data atribut sebelum perubahan']
+  new_values longtext [note: 'JSON data atribut sesudah perubahan']
+  ip_address varchar(45) [note: 'Alamat IP jaringan klien']
+  user_agent text [note: 'Browser / HTTP Client']
+  created_at timestamp
+  updated_at timestamp
+
+  indexes { 
+    (entity_type, entity_id) 
+    (user_id, created_at)
+    action
+  }
+  note: 'Audit trail kepatuhan regulasi maritim dan pencatatan jejak perubahan'
+}
+
+// ====================================================================
+// DEFINISI ENUM TYPE (BUSINESS RULES DATA MODEL)
+// ====================================================================
+
+Enum user_role { 
+  ADMIN 
+  OPERATOR 
+  CUSTOMER 
+}
+
+Enum location_type { 
+  PORT 
+  AIRPORT 
+  WAREHOUSE 
+  HUB 
+  CUSTOMS 
+}
+
+Enum shipment_status { 
+  CREATED 
+  BOOKED 
+  PICKED_UP 
+  IN_TRANSIT 
+  DELIVERED 
+}
+
+Enum delay_severity { 
+  NONE 
+  LOW 
+  MEDIUM 
+  HIGH 
+}
+
+Enum tracking_event_type { 
+  ORDER_CREATED 
+  BOOKING_CONFIRMED 
+  PICKED_UP 
+  DEPARTED 
+  IN_TRANSIT 
+  ARRIVED 
+  DELIVERED 
+  EXCEPTION 
+}
+
+Enum exception_type { 
+  CUSTOMS_HOLD 
+  WEATHER_DELAY 
+  PORT_CONGESTION 
+  DAMAGED 
+  MISROUTED 
+  DOCUMENTATION_ISSUE 
+}
+
+Enum exception_severity { 
+  LOW 
+  MEDIUM 
+  HIGH 
+  CRITICAL 
+}
+
+Enum exception_status { 
+  OPEN 
+  INVESTIGATING 
+  RESOLVED 
+}
+
+// ====================================================================
+// DEFINISI HUBUNGAN RELASI (FOREIGN KEYS & KARDINALITAS RESMI)
+// ====================================================================
+
+// 1. Relasi Master Carrier & Armada Kapal
+Ref: carriers.id < vessels.carrier_id [delete: set null]
+Ref: vessels.id < vessel_positions.vessel_id [delete: cascade]
+
+// 2. Relasi Pengiriman Kargo ke Carrier, Kapal, dan Pelabuhan
+Ref: carriers.id < shipments.carrier_id [delete: restrict]
+Ref: vessels.id < shipments.vessel_id [delete: set null]
+Ref: locations.id < shipments.origin_id [delete: restrict]
+Ref: locations.id < shipments.destination_id [delete: restrict]
+Ref: locations.id < shipments.current_location_id [delete: set null]
+
+// 3. Relasi Dua Aktor Terpisah dari Users ke Shipments
+Ref: users.id < shipments.customer_id [delete: restrict]
+Ref: users.id < shipments.created_by [delete: restrict]
+
+// 4. Relasi Detail Barang & Linimasa Pelayaran Kargo
+Ref: shipments.id < shipment_items.shipment_id [delete: cascade]
+Ref: shipments.id < tracking_events.shipment_id [delete: restrict]
+Ref: locations.id < tracking_events.location_id [delete: set null]
+Ref: users.id < tracking_events.created_by [delete: restrict]
+
+// 5. Relasi Penanganan Kendala (Exceptions)
+Ref: shipments.id < shipment_exceptions.shipment_id [delete: restrict]
+Ref: tracking_events.id < shipment_exceptions.tracking_event_id [delete: set null]
+Ref: users.id < shipment_exceptions.reported_by [delete: restrict]
+Ref: users.id < shipment_exceptions.resolved_by [delete: set null]
+
+// 6. Relasi Notifikasi & Jejak Audit Kepatuhan
+Ref: users.id < notifications.user_id [delete: cascade]
+Ref: users.id < audit_logs.user_id [delete: set null]
+
+// ====================================================================
+// TABLE GROUPS: MENGELOMPOKKAN ENTITAS AGAR LAYOUT TERORGANISASI RAPI
+// ====================================================================
+
+TableGroup Master_Data {
+  users
+  carriers
+  locations
+  system_settings
+}
+
+TableGroup Maritime_Fleet_AIS {
+  vessels
+  vessel_positions
+}
+
+TableGroup Shipment_Core_Manifest {
+  shipments
+  shipment_items
+}
+
+TableGroup Tracking_And_Incidents {
+  tracking_events
+  shipment_exceptions
+}
+
+TableGroup Audit_And_Notifications {
+  notifications
+  audit_logs
+}

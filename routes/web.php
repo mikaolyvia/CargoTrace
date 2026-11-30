@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\Route;
 // Authentication & Multi-Role Switching
 Route::get('/login', [AuthWebController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [AuthWebController::class, 'login'])->name('login.post');
+Route::get('/register', [AuthWebController::class, 'showRegisterForm'])->name('register');
+Route::post('/register', [AuthWebController::class, 'register'])->name('register.post');
 Route::match(['get', 'post'], '/logout', [AuthWebController::class, 'logout'])->name('logout');
 Route::post('/switch-role/{role}', [AuthWebController::class, 'switchRole'])->name('auth.switch_role');
 
@@ -25,11 +27,20 @@ Route::get('/audit-logs', [AuditLogWebController::class, 'index'])->name('audit.
 // Core Web Views
 Route::get('/', [DashboardWebController::class, 'index'])->name('home');
 Route::get('/dashboard', [DashboardWebController::class, 'index'])->name('dashboard');
+Route::get('/erd', function () {
+    return view('erd');
+})->name('erd.index');
+Route::get('/database-erd', function () {
+    return redirect()->route('erd.index');
+})->name('database.erd');
 
-// Shipment Web CRUD Operations (Create for Operator/Admin, Delete for Admin Only)
+// Shipment Web CRUD Operations (Create & Update Status for Operator/Admin, Delete for Admin Only)
 Route::post('/shipments', [ShipmentWebController::class, 'store'])
     ->middleware(['auth', 'role:ADMIN,OPERATOR'])
     ->name('shipments.store');
+Route::patch('/shipments/{shipment}/status', [ShipmentWebController::class, 'updateStatus'])
+    ->middleware(['auth', 'role:ADMIN,OPERATOR'])
+    ->name('shipments.update_status');
 Route::delete('/shipments/{shipment}', [ShipmentWebController::class, 'destroy'])
     ->middleware(['auth', 'role:ADMIN'])
     ->name('shipments.destroy');
