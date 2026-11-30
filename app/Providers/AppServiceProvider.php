@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -29,6 +30,11 @@ class AppServiceProvider extends ServiceProvider
     {
         Gate::policy(Shipment::class, ShipmentPolicy::class);
         Gate::policy(ShipmentException::class, ShipmentExceptionPolicy::class);
+
+        // Force HTTPS in production and Vercel environments to prevent mixed content
+        if (env('VERCEL') || !empty($_SERVER['VERCEL']) || env('APP_ENV') === 'production') {
+            URL::forceScheme('https');
+        }
 
         // Auto-configure SQLite database when running on Vercel without external DB
         if (env('VERCEL') || !empty($_SERVER['VERCEL'])) {

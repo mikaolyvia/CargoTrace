@@ -1,9 +1,11 @@
 <?php
 
-// 1. Mark VERCEL environment flag
+// 1. Mark VERCEL environment flag and enforce HTTPS behind Vercel reverse proxy
 putenv('VERCEL=true');
 $_ENV['VERCEL'] = 'true';
 $_SERVER['VERCEL'] = 'true';
+$_SERVER['HTTPS'] = 'on';
+$_SERVER['SERVER_PORT'] = '443';
 
 // 2. Safe Fallback for APP_KEY (Prevents 500 Server Error if user omitted APP_KEY in Vercel dashboard)
 if (empty(getenv('APP_KEY')) && empty($_ENV['APP_KEY'])) {
