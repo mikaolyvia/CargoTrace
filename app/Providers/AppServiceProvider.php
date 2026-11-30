@@ -26,5 +26,16 @@ class AppServiceProvider extends ServiceProvider
     {
         Gate::policy(Shipment::class, ShipmentPolicy::class);
         Gate::policy(ShipmentException::class, ShipmentExceptionPolicy::class);
+
+        // Auto-configure SQLite database when running on Vercel without external DB
+        if (env('VERCEL') || !empty($_SERVER['VERCEL'])) {
+            $dbHost = env('DB_HOST');
+            if (!$dbHost || $dbHost === '127.0.0.1' || $dbHost === 'localhost') {
+                config([
+                    'database.default' => 'sqlite',
+                    'database.connections.sqlite.database' => '/tmp/database.sqlite',
+                ]);
+            }
+        }
     }
 }

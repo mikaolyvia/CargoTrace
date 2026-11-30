@@ -33,6 +33,13 @@ foreach ($storageDirs as $dir) {
 }
 
 // 4. Automatic SQLite database replication in /tmp
+$dbHost = getenv('DB_HOST') ?: ($_ENV['DB_HOST'] ?? '');
+if (empty($dbHost) || $dbHost === '127.0.0.1' || $dbHost === 'localhost') {
+    putenv('DB_CONNECTION=sqlite');
+    $_ENV['DB_CONNECTION'] = 'sqlite';
+    $_SERVER['DB_CONNECTION'] = 'sqlite';
+}
+
 $dbConnection = getenv('DB_CONNECTION') ?: ($_ENV['DB_CONNECTION'] ?? 'sqlite');
 if ($dbConnection === 'sqlite') {
     $targetDb = '/tmp/database.sqlite';
