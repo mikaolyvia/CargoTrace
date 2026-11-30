@@ -1,13 +1,34 @@
 # CargoTrace — Global Maritime Shipment Visibility & Automated Tracking Platform
 
 > **Web Programming 2 • Final Project (UAS) Portfolio Submission**  
-> An enterprise-grade, multi-tenant maritime logistics platform engineered with **Laravel 12**, **MySQL / MariaDB**, **Leaflet.js**, **Chart.js**, **Tailwind CSS**, and **Open-Meteo API**. CargoTrace delivers real-time container tracking, automated deterministic delay analysis (ETA), an immutable audit trail, and role-based multi-tenant data isolation across 50 premier world container ports.
+> An enterprise-grade, multi-tenant maritime logistics platform engineered with **Laravel 12**, **PHP 8.3**, **MySQL / SQLite**, **Leaflet.js**, **Chart.js**, **Tailwind CSS**, and **Open-Meteo API**. CargoTrace delivers real-time container tracking, automated deterministic delay analysis (ETA), an immutable audit trail, and role-based multi-tenant data isolation across 50 premier world container ports.
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel%20Production-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://cargo-trace-orpin.vercel.app)
 [![Laravel Version](https://img.shields.io/badge/Laravel-12.x-red.svg)](https://laravel.com)
-[![PHP Version](https://img.shields.io/badge/PHP-8.2+-blue.svg)](https://php.net)
-[![Automated Tests](https://img.shields.io/badge/Tests-151%20Passed-brightgreen.svg)]()
+[![PHP Version](https://img.shields.io/badge/PHP-8.3+-blue.svg)](https://php.net)
+[![Automated Tests](https://img.shields.io/badge/Tests-159%20Passed%20(694%20assertions)-brightgreen.svg)]()
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Postman](https://img.shields.io/badge/Postman-v2.1%20Collection-orange.svg)](CargoTrace.postman_collection.json)
+
+---
+
+## 🌐 Live Production Deployment
+
+CargoTrace is actively hosted and publicly accessible on Vercel Serverless Production:
+
+🔗 **Production URL:** [**https://cargo-trace-orpin.vercel.app**](https://cargo-trace-orpin.vercel.app)
+
+### Demo Credentials (1-Click Auto-Fill on Login Page)
+
+The live production environment is pre-seeded with 24 active shipments, 8 AIS vessels, 50 premier ports, and multi-tenant user accounts. On the login page, simply click any role button to automatically fill the credentials:
+
+| Peran (Role) | Email | Password | Cakupan Akses & Tanggung Jawab |
+| :--- | :--- | :--- | :--- |
+| **🚢 Logistics Operator** | `operator@cargotrace.com` | `password` | **Fleet Dispatcher:** Manajemen operasional kargo, transisi status pengiriman, simulasi AIS radar kapal, investigasi exception cuaca/pelabuhan. |
+| **🛡️ System Administrator** | `admin@cargotrace.com` | `password` | **Full Authority:** Pengawasan total 24 kargo (valuasi \$1.62M USD), master data pelabuhan & carrier, konfigurasi sistem, dan **Regulatory Audit Trail** (`/audit-logs`). |
+| **👤 Customer 1 (PT Global Niaga)** | `customer@cargotrace.com` | `password` | **Multi-Tenant Terisolasi:** Pemilik 8 kargo senilai ~\$380k USD. Hak akses dibatasi ketat hanya untuk muatan perusahaannya sendiri (Anti-IDOR). |
+| **🏢 Customer 2 (PT Samudera Perkasa)**| `client.maritime@cargotrace.com` | `password` | **Tenant Kargo Terpisah:** Verifikasi isolasi antar-customer (tidak dapat melihat kargo milik PT Global Niaga). |
+| **🌏 Customer 3 (Trans-Pacific Freight)**| `asia.freight@cargotrace.com` | `password` | **Tenant Kargo Internasional:** Verifikasi multi-tenant lintas negara. |
 
 ---
 
@@ -68,8 +89,8 @@ CargoTrace centralizes global ocean freight visibility into a single, reliable s
    └──────────────────────────────┬──────────────────────────────┘
                                   │ Eloquent ORM
    ┌──────────────────────────────▼──────────────────────────────┐
-   │               Database Storage (MySQL / SQLite)             │
-   │   9 Relational Tables | Indexed Foreign Keys | Audit Logs   │
+   │         Database Layer (MySQL Local / SQLite Serverless)    │
+   │  Relational Tables | Indexed Foreign Keys | Seeded Datasets │
    └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -85,26 +106,26 @@ Every route, API endpoint, and Blade action strictly verifies server-side author
 |---|---|---|
 | **Administrator** | `admin@cargotrace.com` / `password` | **Full Platform Authority:** Manages all 24 shipments ($1.62M valuation), master ports, carriers, vessels, system settings, and regulatory audit logs. |
 | **Logistics Operator** | `operator@cargotrace.com` / `password` | **Operational Management:** Creates and updates shipments, advances status lifecycles, adds tracking events, and investigates/resolves exceptions. Audit logs blocked. |
-| **Customer** | `customer@cargotrace.com` / `password` | **Isolated Multi-Tenant Access:** Strictly views their own 7 shipments (~$380k USD valuation), tracking timelines, and route maps. Creating shipments, internal exceptions, and audit logs blocked. |
+| **Customer** | `customer@cargotrace.com` / `password` | **Isolated Multi-Tenant Access:** Strictly views their own 8 shipments (~$380k USD valuation), tracking timelines, and route maps. Creating shipments, internal exceptions, and audit logs blocked. |
 
 > **Privacy & Identity Security:** Account switching enforces mandatory session termination (`Auth::logout()`, token regeneration) and requires password re-entry to prevent identity spoofing.
 
 ---
 
-## 5. Installation & Setup Guide
+## 5. Local Installation & Setup Guide
 
 ### Prerequisites
-- **PHP** >= 8.2 (with `pdo`, `mbstring`, `openssl`, `curl` extensions)
+- **PHP** >= 8.2 or 8.3 (with `pdo`, `sqlite3` or `pdo_mysql`, `mbstring`, `openssl`, `curl` extensions)
 - **Composer** >= 2.x
 - **Node.js** >= 18.x & **NPM**
-- **MySQL / MariaDB** (or SQLite for development)
+- **MySQL / MariaDB** (or SQLite for zero-config quick start)
 
 ### Step-by-Step Installation
 
 ```bash
 # 1. Clone repository
-git clone https://github.com/your-username/cargotrace.git
-cd cargotrace
+git clone https://github.com/mikaolyvia/CargoTrace.git
+cd CargoTrace
 
 # 2. Install PHP backend dependencies
 composer install
@@ -130,7 +151,7 @@ Once running, access the application in your browser at `http://127.0.0.1:8000`.
 
 ## 6. Automated Testing & Verification
 
-CargoTrace includes a comprehensive automated test suite of **151 Unit and Feature tests (666 assertions)** covering happy paths, boundary conditions, state transition failures, and anti-IDOR authorization checks.
+CargoTrace includes a comprehensive automated test suite of **159 Unit and Feature tests (694 assertions)** covering happy paths, boundary conditions, state transition failures, and anti-IDOR authorization checks.
 
 ```bash
 # Execute entire test suite
@@ -143,6 +164,7 @@ php artisan test
 - **`CustomerAccessIsolationTest`:** Validates that Customer B cannot inspect, update, or delete Customer A's shipments.
 - **`EtaCalculationServiceTest`:** Deterministic delay calculation and severity threshold accuracy.
 - **`NotificationAndAuditWebTest`:** Unread notifications badge logic and 403 Forbidden enforcement on `/audit-logs`.
+- **`GlobalMaritimeMapAndTrackingTest`:** Leaflet route calculation, geodesic sea corridor interpolation, and AIS simulation vectors.
 
 ---
 
@@ -166,22 +188,14 @@ Import this collection into Postman to immediately execute and verify all 22+ en
 
 ## 8. Scope Boundaries & Simulated Integrations (Academic Transparency)
 
-In strict accordance with Slide 04 of the UAS Final Project Brief:
+In strict accordance with the UAS Final Project Brief:
 - **Physical AIS Satellites:** Direct satellite transponder hardware integration is outside academic project scope. Vessel AIS coordinates are simulated through realistic mathematical voyage vectors and accessible via the automated Python collector script (`python/ais_collector.py`) or the in-app map simulation button.
 - **Live Weather Data:** Fully operational and live without mocks using Open-Meteo's open marine weather API.
 - **FX Valuation Rates:** Live rates retrieved via Frankfurter API with local fallback mechanisms.
 
 ---
 
-## 9. Known Limitations & Future Work
-
-- **Offline Tile Caching:** Leaflet.js currently requires internet connectivity to stream OpenStreetMap tiles. Future iterations could bundle pre-rendered vector MBTiles for air-gapped terminal operations.
-- **WebSocket Streaming:** Real-time map vessel movement currently refreshes via simulated polling/AJAX. Transitioning to Laravel Reverb / WebSockets would enable sub-second live vessel tracking.
-- **Container IoT Sensor Ingestion:** Direct MQTT / CoAP protocol support for reefer container temperature and humidity telemetry.
-
----
-
-## 10. Attributions & External Open-Source Libraries
+## 9. Attributions & External Open-Source Libraries
 
 - **Laravel Framework:** MIT License by Taylor Otwell & Laravel Community.
 - **Tailwind CSS:** MIT License by Tailwind Labs.
