@@ -251,32 +251,31 @@
                     @endif
 
                     <!-- Quick Demo Role Selector (Non-Intrusive Pills) -->
-                    <div class="mb-6 p-3.5 rounded-2xl bg-slate-950/60 border border-slate-800/80">
+                    <div class="mb-6 p-3 rounded-2xl bg-slate-950/60 border border-slate-800/80">
                         <div class="flex items-center justify-between mb-2">
-                            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Pilih Akun Cepat (Demo):</span>
-                            <span class="text-[11px] text-cyan-400 font-medium">Kata sandi: <code class="bg-cyan-950 px-1.5 py-0.5 rounded border border-cyan-800">password</code></span>
+                            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Pilih Akun (Hanya Mengisi Email):</span>
                         </div>
                         <div class="grid grid-cols-3 gap-2 mb-2">
-                            <button type="button" onclick="fillDemo('admin@cargotrace.com', 'password', this)" 
-                                    class="role-chip py-2 px-2 rounded-xl text-center text-xs font-semibold text-slate-300 hover:text-white transition">
+                            <button type="button" onclick="fillEmail('admin@cargotrace.com', this)" 
+                                    class="role-chip py-2 px-2 rounded-xl text-center text-xs font-semibold text-slate-300">
                                 🛡️ Admin
                             </button>
-                            <button type="button" onclick="fillDemo('operator@cargotrace.com', 'password', this)" 
-                                    class="role-chip py-2 px-2 rounded-xl text-center text-xs font-semibold text-slate-300 hover:text-white transition">
+                            <button type="button" onclick="fillEmail('operator@cargotrace.com', this)" 
+                                    class="role-chip py-2 px-2 rounded-xl text-center text-xs font-semibold text-slate-300">
                                 🚢 Operator
                             </button>
-                            <button type="button" onclick="fillDemo('customer@cargotrace.com', 'password', this)" 
-                                    class="role-chip py-2 px-2 rounded-xl text-center text-xs font-semibold text-slate-300 hover:text-white transition">
+                            <button type="button" onclick="fillEmail('customer@cargotrace.com', this)" 
+                                    class="role-chip py-2 px-2 rounded-xl text-center text-xs font-semibold text-slate-300">
                                 👤 Cust 1 (PT Global)
                             </button>
                         </div>
                         <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800/80">
-                            <button type="button" onclick="fillDemo('client.maritime@cargotrace.com', 'password', this)" 
-                                    class="role-chip py-1.5 px-2 rounded-xl text-center text-[11px] font-medium text-slate-400 hover:text-slate-200 transition">
+                            <button type="button" onclick="fillEmail('client.maritime@cargotrace.com', this)" 
+                                    class="role-chip py-1.5 px-2 rounded-xl text-center text-[11px] font-medium text-slate-400 hover:text-slate-200">
                                 🏢 Cust 2: PT Samudera
                             </button>
-                            <button type="button" onclick="fillDemo('asia.freight@cargotrace.com', 'password', this)" 
-                                    class="role-chip py-1.5 px-2 rounded-xl text-center text-[11px] font-medium text-slate-400 hover:text-slate-200 transition">
+                            <button type="button" onclick="fillEmail('asia.freight@cargotrace.com', this)" 
+                                    class="role-chip py-1.5 px-2 rounded-xl text-center text-[11px] font-medium text-slate-400 hover:text-slate-200">
                                 🌏 Cust 3: Trans-Pacific
                             </button>
                         </div>
@@ -376,24 +375,21 @@
 
     <!-- Interactive Script for Quick Fill & Eye Toggle -->
     <script>
-        function fillDemo(email, password, element) {
+        function fillEmail(email, element) {
             const emailInput = document.getElementById('email');
             const passwordInput = document.getElementById('password');
             if (emailInput) {
                 emailInput.value = email;
             }
             if (passwordInput) {
-                passwordInput.value = password;
+                passwordInput.value = ''; // Password dibiarkan kosong agar diisi mandiri oleh pengguna demi privasi dan keamanan
+                passwordInput.focus();
             }
 
             document.querySelectorAll('.role-chip').forEach(chip => chip.classList.remove('active'));
             if (element) {
                 element.classList.add('active');
             }
-        }
-
-        function fillEmail(email, element) {
-            fillDemo(email, 'password', element);
         }
 
         function togglePasswordVisibility() {

@@ -18,11 +18,11 @@ CargoTrace is actively hosted and publicly accessible on Vercel Serverless Produ
 
 🔗 **Production URL:** [**https://cargo-trace-orpin.vercel.app**](https://cargo-trace-orpin.vercel.app)
 
-### Demo Credentials (1-Click Auto-Fill on Login Page)
+### Demo Accounts & Access Roles
 
-The live production environment is pre-seeded with 24 active shipments, 8 AIS vessels, 50 premier ports, and multi-tenant user accounts. On the login page, simply click any role button to automatically fill the credentials:
+The live production environment is pre-seeded with 24 active shipments, 8 AIS vessels, 50 premier ports, and multi-tenant user accounts. On the login page, click any role button to select the account email, then enter the password (`password` for academic evaluation) to authenticate:
 
-| Peran (Role) | Email | Password | Cakupan Akses & Tanggung Jawab |
+| Peran (Role) | Email | Password Demo | Cakupan Akses & Tanggung Jawab |
 | :--- | :--- | :--- | :--- |
 | **🚢 Logistics Operator** | `operator@cargotrace.com` | `password` | **Fleet Dispatcher:** Manajemen operasional kargo, transisi status pengiriman, simulasi AIS radar kapal, investigasi exception cuaca/pelabuhan. |
 | **🛡️ System Administrator** | `admin@cargotrace.com` | `password` | **Full Authority:** Pengawasan total 24 kargo (valuasi \$1.62M USD), master data pelabuhan & carrier, konfigurasi sistem, dan **Regulatory Audit Trail** (`/audit-logs`). |
