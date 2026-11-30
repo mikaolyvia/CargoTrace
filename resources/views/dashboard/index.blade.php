@@ -39,7 +39,7 @@
     <!-- Content Overlaid On Left -->
     <div class="relative z-10 max-w-2xl">
         <div class="flex items-center gap-2 text-xs text-cyan-400 font-semibold mb-2">
-            <span class="font-bold text-white tracking-wide">CARGORA Global</span>
+            <span class="font-bold text-white tracking-wide">CargoTrace Global</span>
             <span>/</span>
             <span>Jaringan 50 Pelabuhan Dunia</span>
             <span>/</span>
@@ -812,7 +812,7 @@
             </div>
         </div>
         <div class="mt-6 pt-4 border-t border-slate-800 flex items-center justify-between text-xs text-slate-500">
-            <span>CARGORA Maritime SaaS &copy; 2026</span>
+            <span>CargoTrace Maritime SaaS &copy; 2026</span>
             <span class="font-bold text-cyan-400">Multi-Role RBAC Enforced</span>
         </div>
     </div>

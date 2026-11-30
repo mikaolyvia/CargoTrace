@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $title ?? 'CARGORA - Maritime SaaS & Global Fleet Visibility' }}</title>
+    <title>{{ $title ?? 'CargoTrace - Maritime SaaS & Global Fleet Visibility' }}</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -83,7 +83,7 @@
                     </div>
                     <div>
                         <div class="flex items-center gap-1">
-                            <span class="text-xl font-black tracking-tight text-white">CARG<span class="text-cyan-400">ORA</span></span>
+                            <span class="text-xl font-black tracking-tight text-white">Cargo<span class="text-cyan-400">Trace</span></span>
                         </div>
                         <span class="text-[9px] font-extrabold uppercase tracking-widest px-1.5 py-0.2 rounded bg-cyan-950 text-cyan-300 border border-cyan-800/60">Maritime SaaS</span>
                     </div>

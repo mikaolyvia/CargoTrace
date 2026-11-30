@@ -201,9 +201,6 @@
                         </svg>
                         Enkripsi End-to-End
                     </span>
-                    <a href="{{ route('tracking.map') }}" class="text-cyan-400 hover:text-cyan-300 font-semibold transition">
-                        Buka Peta Tamu &rarr;
-                    </a>
                 </div>
             </div>
 
@@ -357,9 +354,9 @@
                         <!-- Register Callout (Jika Customer Belum Memiliki Akun) -->
                         <div class="pt-3 text-center">
                             <p class="text-xs text-slate-400">
-                                Belum memiliki akun perusahaan? 
+                                Belum memiliki akun? 
                                 <a href="{{ route('register') }}" class="text-cyan-400 hover:text-cyan-300 font-bold transition underline underline-offset-4 ml-1">
-                                    Daftar Akun Kargo Baru &rarr;
+                                    Daftar Akun &rarr;
                                 </a>
                             </p>
                         </div>
@@ -368,9 +365,6 @@
                     <!-- Footer -->
                     <div class="mt-8 pt-6 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
                         <span>CargoTrace Platform &copy; 2026</span>
-                        <a href="{{ route('register') }}" class="text-cyan-400 hover:text-cyan-300 font-semibold transition">
-                            Registrasi Akun Baru &rarr;
-                        </a>
                     </div>
 
                 </div>
