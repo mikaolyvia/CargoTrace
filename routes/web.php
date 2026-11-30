@@ -27,12 +27,6 @@ Route::get('/audit-logs', [AuditLogWebController::class, 'index'])->name('audit.
 // Core Web Views
 Route::get('/', [DashboardWebController::class, 'index'])->name('home');
 Route::get('/dashboard', [DashboardWebController::class, 'index'])->name('dashboard');
-Route::get('/erd', function () {
-    return view('erd');
-})->name('erd.index');
-Route::get('/database-erd', function () {
-    return redirect()->route('erd.index');
-})->name('database.erd');
 
 // Shipment Web CRUD Operations (Create & Update Status for Operator/Admin, Delete for Admin Only)
 Route::post('/shipments', [ShipmentWebController::class, 'store'])

@@ -172,18 +172,10 @@ class DashboardTest extends TestCase
         $response->assertSee('Chart.js', false);
     }
 
-    public function test_erd_page_loads_successfully_with_diagram_and_assets(): void
+    public function test_erd_assets_exist_in_project_storage(): void
     {
-        $response = $this->get('/erd');
-        $response->assertStatus(200);
-        $response->assertSee('cargotrace_erd.png');
-        $response->assertSee('Arsitektur Basis Data');
-        $response->assertSee('dbdiagram.io');
-    }
-
-    public function test_database_erd_redirects_to_erd_page(): void
-    {
-        $response = $this->get('/database-erd');
-        $response->assertRedirect('/erd');
+        $this->assertFileExists(public_path('cargotrace_erd.png'));
+        $this->assertFileExists(public_path('cargotrace_erd.dbml'));
+        $this->assertFileExists(public_path('images/cargotrace_erd.png'));
     }
 }
