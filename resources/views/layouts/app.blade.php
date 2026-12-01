@@ -68,9 +68,12 @@
     </style>
 </head>
 
-<body class="h-full flex overflow-hidden text-slate-100 bg-[#0b1326]" style="background-color: #0b1326 !important;">
+<body class="h-dvh min-h-screen flex overflow-hidden text-slate-100 bg-[#0b1326]" style="background-color: #0b1326 !important;">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="mobile-sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-40 hidden lg:hidden"></div>
+
     <!-- Left Maritime SaaS Sidebar Navigation -->
-    <aside class="w-64 bg-[#0f192e] text-slate-300 flex flex-col justify-between border-r border-slate-700/60 select-none z-40 shrink-0" style="background-color: #0f192e !important; border-color: #273854 !important;">
+    <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-[#0f192e] text-slate-300 flex flex-col justify-between border-r border-slate-700/60 select-none shrink-0 transform -translate-x-full lg:translate-x-0 lg:static lg:z-40 transition-transform duration-300 ease-in-out" style="background-color: #0f192e !important; border-color: #273854 !important;">
         <div>
             <!-- Maritime Brand Header -->
             <div class="h-18 px-5 flex items-center justify-between border-b border-slate-700/60 bg-[#0f192e]" style="background-color: #0f192e !important; border-color: #273854 !important;">
@@ -88,6 +91,11 @@
                         <span class="text-[9px] font-extrabold uppercase tracking-widest px-1.5 py-0.2 rounded bg-cyan-950 text-cyan-300 border border-cyan-800/60">Maritime SaaS</span>
                     </div>
                 </a>
+                <button type="button" onclick="toggleMobileSidebar(false)" aria-label="Tutup Menu Navigasi" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
             </div>
 
             <!-- Navigation Links Tailored by Role -->
@@ -426,23 +434,37 @@
     <!-- Main App Content (Header + Scrollable Body) -->
     <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
         <!-- Modern SaaS Top Header Bar -->
-        <header class="h-18 bg-[#121e36] border-b border-slate-700/60 px-6 flex items-center justify-between shrink-0 shadow-xs z-30" style="background-color: #121e36 !important; border-color: #273854 !important;">
-            <!-- Global Search Bar -->
-            <div class="flex-1 max-w-lg">
-                <div class="relative">
-                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                        </svg>
+        <header class="h-16 sm:h-18 bg-[#121e36] border-b border-slate-700/60 px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4 shrink-0 shadow-xs z-30" style="background-color: #121e36 !important; border-color: #273854 !important;">
+            <div class="flex items-center gap-2.5 sm:gap-3 flex-1 min-w-0">
+                <!-- Mobile Menu Toggle -->
+                <button type="button" onclick="toggleMobileSidebar(true)" aria-label="Buka Menu Navigasi" class="lg:hidden p-2 rounded-xl bg-[#0d172c] border border-slate-700/70 text-slate-200 hover:text-white hover:bg-slate-800 transition shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+
+                <!-- Mobile Brand Title -->
+                <a href="{{ route('dashboard') }}" class="lg:hidden flex items-center gap-1.5 shrink-0">
+                    <span class="text-base font-black tracking-tight text-white">Cargo<span class="text-cyan-400">Trace</span></span>
+                </a>
+
+                <!-- Global Search Bar -->
+                <div class="hidden sm:block flex-1 max-w-lg">
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                            </svg>
+                        </div>
+                        <input type="text"
+                               placeholder="Cari nomor resi (CT-...), kontainer (MSKU-...), atau nama kapal (IMO)..."
+                               class="w-full pl-10 pr-4 py-2 bg-[#0d172c] border border-slate-700/70 rounded-xl text-xs focus:bg-[#15223c] focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition outline-hidden text-slate-200 placeholder-slate-400">
                     </div>
-                    <input type="text"
-                           placeholder="Cari nomor resi (CT-...), kontainer (MSKU-...), atau nama kapal (IMO)..."
-                           class="w-full pl-10 pr-4 py-2 bg-[#0d172c] border border-slate-700/70 rounded-xl text-xs focus:bg-[#15223c] focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition outline-hidden text-slate-200 placeholder-slate-400">
                 </div>
             </div>
 
             <!-- Header Status Pills & Actions -->
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
                 <!-- Status Telemetry AIS -->
                 <div class="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-cyan-950/60 text-cyan-300 border border-cyan-800/80 text-xs font-semibold">
                     <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
@@ -450,25 +472,27 @@
                 </div>
 
                 <!-- Status Marine Weather -->
-                <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-950/40 text-amber-300 border border-amber-800/60 text-xs font-semibold">
+                <div class="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-950/40 text-amber-300 border border-amber-800/60 text-xs font-semibold">
                     <span>🌤️</span>
                     <span>Open-Meteo: <b>Connected</b></span>
                 </div>
 
-                <div class="h-6 w-px bg-slate-800"></div>
+                <div class="hidden sm:block h-6 w-px bg-slate-800"></div>
 
                 <!-- Direct Quick Action: Toggle Between Dashboard & Tracking -->
                 @if(request()->routeIs('tracking.*'))
                     <a href="{{ route('dashboard') }}"
-                       class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs shadow-md shadow-cyan-600/30 transition">
+                       class="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs shadow-md shadow-cyan-600/30 transition">
                         <span>📊</span>
-                        <span>Ke Dashboard</span>
+                        <span class="hidden sm:inline">Ke Dashboard</span>
+                        <span class="sm:hidden">Dashboard</span>
                     </a>
                 @else
                     <a href="{{ route('tracking.map') }}"
-                       class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#172542] hover:bg-[#1e3052] text-cyan-300 font-bold text-xs border border-cyan-700/50 transition">
+                       class="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-[#172542] hover:bg-[#1e3052] text-cyan-300 font-bold text-xs border border-cyan-700/50 transition">
                         <span>🗺️</span>
-                        <span>Tracking Kargo</span>
+                        <span class="hidden sm:inline">Tracking Kargo</span>
+                        <span class="sm:hidden">Peta</span>
                     </a>
                 @endif
 
@@ -490,7 +514,7 @@
                         </button>
 
                         <!-- Notification Dropdown Menu -->
-                        <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-[#15223c] border border-slate-700/80 rounded-2xl shadow-2xl z-50 overflow-hidden">
+                        <div id="notif-dropdown" class="hidden fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 top-16 sm:top-auto sm:mt-2 sm:w-96 bg-[#15223c] border border-slate-700/80 rounded-2xl shadow-2xl z-50 overflow-hidden">
                             <div class="p-3.5 bg-[#111c33] border-b border-slate-700/80 flex items-center justify-between">
                                 <div class="flex items-center gap-2">
                                     <span class="font-bold text-xs text-white">Notifikasi Sistem</span>
@@ -543,14 +567,14 @@
                         </div>
                         <form action="{{ route('logout') }}" method="POST">
                             @csrf
-                            <button type="submit" class="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-rose-950/60 hover:text-rose-400 border border-slate-700/80 text-xs font-bold text-amber-300 transition flex items-center gap-1.5" title="Keluar / Ganti Akun">
+                            <button type="submit" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-rose-950/60 hover:text-rose-400 border border-slate-700/80 text-xs font-bold text-amber-300 transition flex items-center gap-1.5" title="Keluar / Ganti Akun">
                                 <span>🚪</span>
-                                <span>Logout</span>
+                                <span class="hidden sm:inline">Logout</span>
                             </button>
                         </form>
                     </div>
                 @else
-                    <a href="{{ route('login') }}" class="px-3.5 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition flex items-center gap-1.5">
+                    <a href="{{ route('login') }}" class="px-3 sm:px-3.5 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition flex items-center gap-1.5">
                         <span>🔑</span>
                         <span>Login</span>
                     </a>
@@ -559,7 +583,7 @@
         </header>
 
         <!-- Dynamic Main Scrollable Workspace -->
-        <main class="flex-1 overflow-y-auto p-6 lg:p-8 space-y-6 bg-[#0b1326]" style="background-color: #0b1326 !important;">
+        <main class="flex-1 overflow-y-auto overflow-x-hidden p-3.5 sm:p-6 lg:p-8 space-y-5 sm:space-y-6 bg-[#0b1326]" style="background-color: #0b1326 !important;">
             @if(session('info'))
                 <div class="p-3.5 rounded-2xl bg-cyan-950/80 border border-cyan-800 text-cyan-200 text-xs font-bold flex items-center gap-2">
                     <span>ℹ️</span>
@@ -582,8 +606,25 @@
         </main>
     </div>
 
-    <!-- Interactive Dropdown Script -->
+    <!-- Interactive Dropdown & Responsive Sidebar Script -->
     <script>
+        function toggleMobileSidebar(forceState) {
+            const sidebar = document.getElementById('app-sidebar');
+            const backdrop = document.getElementById('mobile-sidebar-backdrop');
+            if (!sidebar || !backdrop) return;
+
+            const isOpen = !sidebar.classList.contains('-translate-x-full');
+            const shouldOpen = typeof forceState === 'boolean' ? forceState : !isOpen;
+
+            if (shouldOpen) {
+                sidebar.classList.remove('-translate-x-full');
+                backdrop.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                backdrop.classList.add('hidden');
+            }
+        }
+
         function toggleNotifDropdown() {
             const dropdown = document.getElementById('notif-dropdown');
             if (dropdown) {
@@ -595,6 +636,11 @@
             const dropdown = document.getElementById('notif-dropdown');
             if (dropdown && btn && !btn.contains(e.target) && !dropdown.contains(e.target)) {
                 dropdown.classList.add('hidden');
+            }
+        });
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                toggleMobileSidebar(false);
             }
         });
     </script>

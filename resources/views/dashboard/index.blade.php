@@ -11,18 +11,20 @@
 </div>
 
 <!-- Hero Ocean Container Ship Banner -->
-<div class="relative rounded-3xl overflow-hidden border border-slate-800/80 shadow-2xl bg-[#111c33] min-h-[240px] flex flex-col justify-between p-6 sm:p-8 group" style="background-color: #111c33 !important; border: 1px solid #273854 !important;">
-    <!-- Real Container Vessel Sailing Ocean (Zoomed-Out Wide Angle View matching Reference) -->
-    <div class="absolute right-0 top-0 bottom-0 w-full md:w-3/4 lg:w-2/3 z-0 pointer-events-none overflow-hidden flex items-center justify-end">
-        <img src="{{ asset('images/cargo-ship-hero.jpg') }}?v={{ file_exists(public_path('images/cargo-ship-hero.jpg')) ? filemtime(public_path('images/cargo-ship-hero.jpg')) : 1 }}"
+<div class="relative rounded-3xl overflow-hidden border border-slate-800/80 shadow-2xl bg-[#111c33] md:min-h-[240px] flex flex-col justify-between md:p-8 group" style="background-color: #111c33 !important; border: 1px solid #273854 !important;">
+    <!-- Real Container Vessel Sailing Ocean (Consistent framing on mobile and desktop) -->
+    <div class="relative w-full aspect-[16/9] max-h-[210px] md:max-h-none md:aspect-auto md:absolute md:right-0 md:top-0 md:bottom-0 md:w-3/4 lg:w-2/3 z-0 pointer-events-none overflow-hidden flex items-center justify-center md:justify-end">
+        <img src="/images/cargo-ship-hero.jpg?v={{ file_exists(public_path('images/cargo-ship-hero.jpg')) ? filemtime(public_path('images/cargo-ship-hero.jpg')) : 1 }}"
              alt="Ocean Container Ship"
-             class="w-full h-full object-cover object-right md:object-contain md:object-right transition-transform duration-1000 group-hover:scale-105"
+             class="w-full h-full object-cover object-center md:object-contain md:object-right transition-transform duration-1000 group-hover:scale-105"
              style="filter: brightness(0.95);">
+        <!-- Seamless Mobile Bottom Fade -->
+        <div class="md:hidden absolute inset-x-0 bottom-0 h-20 pointer-events-none" style="background: linear-gradient(180deg, transparent 0%, rgba(17, 28, 51, 0.72) 55%, #111c33 100%);"></div>
     </div>
 
-    <!-- Oceanic Gradient Dark Overlays for High Contrast Text Readability -->
-    <div class="absolute inset-0 z-1" style="background: linear-gradient(90deg, #0b1326 0%, rgba(7, 14, 27, 0.94) 38%, rgba(7, 14, 27, 0.5) 65%, transparent 100%);"></div>
-    <div class="absolute inset-0 z-1" style="background: linear-gradient(0deg, rgba(7, 14, 27, 0.8) 0%, transparent 60%);"></div>
+    <!-- Oceanic Gradient Dark Overlays for High Contrast Text Readability (Desktop) -->
+    <div class="hidden md:block absolute inset-0 z-1" style="background: linear-gradient(90deg, #0b1326 0%, rgba(7, 14, 27, 0.94) 38%, rgba(7, 14, 27, 0.5) 65%, transparent 100%);"></div>
+    <div class="hidden md:block absolute inset-0 z-1" style="background: linear-gradient(0deg, rgba(7, 14, 27, 0.8) 0%, transparent 60%);"></div>
 
     <!-- AIS Satellite & Vector Radar Overlays -->
     <div class="absolute right-10 top-6 bottom-6 w-96 hidden lg:block z-1 pointer-events-none opacity-40">
@@ -36,49 +38,51 @@
         </svg>
     </div>
 
-    <!-- Content Overlaid On Left -->
-    <div class="relative z-10 max-w-2xl">
-        <div class="flex items-center gap-2 text-xs text-cyan-400 font-semibold mb-2">
-            <span class="font-bold text-white tracking-wide">CargoTrace Global</span>
-            <span>/</span>
-            <span>Jaringan 50 Pelabuhan Dunia</span>
-            <span>/</span>
-            <span class="text-cyan-300 font-mono font-bold">{{ Auth::user()?->role ?? 'OPERATOR' }}</span>
+    <div class="relative z-10 p-5 pt-2 md:p-0 flex flex-col justify-between flex-1">
+        <!-- Content Overlaid On Left (Desktop) / Below Ship Showcase (Mobile) -->
+        <div class="max-w-2xl">
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs text-cyan-400 font-semibold mb-2">
+                <span class="font-bold text-white tracking-wide">CargoTrace Global</span>
+                <span>/</span>
+                <span>Jaringan 50 Pelabuhan Dunia</span>
+                <span>/</span>
+                <span class="text-cyan-300 font-mono font-bold">{{ Auth::user()?->role ?? 'OPERATOR' }}</span>
+            </div>
+
+            <h1 class="text-xl sm:text-2xl lg:text-3xl font-black text-white tracking-tight flex items-center gap-2.5">
+                @if(Auth::check() && Auth::user()->isCustomer())
+                    🚢 Portal Pelacakan Kargo & Kontainer Saya
+                @elseif(Auth::check() && Auth::user()->isOperator())
+                    🚢 Pusat Kontrol Operasional & Disposisi Armada Maritim
+                @else
+                    🚢 Global Ocean Freight & Enterprise Fleet Oversight
+                @endif
+            </h1>
+
+            <p class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
+                @if(Auth::check() && Auth::user()->isCustomer())
+                    Selamat datang, <b>{{ Auth::user()->name }}</b>. Memantau status pengiriman kargo pribadi Anda secara real-time dengan proteksi data terenkripsi.
+                @else
+                    Pemantauan pelayaran kapal kargo, radar satelit AIS, jaringan 50 pelabuhan container dunia, dan mitigasi keterlambatan rute laut.
+                @endif
+            </p>
         </div>
 
-        <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight flex items-center gap-2.5">
-            @if(Auth::check() && Auth::user()->isCustomer())
-                🚢 Portal Pelacakan Kargo & Kontainer Saya
-            @elseif(Auth::check() && Auth::user()->isOperator())
-                🚢 Pusat Kontrol Operasional & Disposisi Armada Maritim
-            @else
-                🚢 Global Ocean Freight & Enterprise Fleet Oversight
-            @endif
-        </h1>
-
-        <p class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
-            @if(Auth::check() && Auth::user()->isCustomer())
-                Selamat datang, <b>{{ Auth::user()->name }}</b>. Memantau status pengiriman kargo pribadi Anda secara real-time dengan proteksi data terenkripsi.
-            @else
-                Pemantauan pelayaran kapal kargo, radar satelit AIS, jaringan 50 pelabuhan container dunia, dan mitigasi keterlambatan rute laut.
-            @endif
-        </p>
-    </div>
-
-    <!-- Hero Action Buttons -->
-    <div class="relative z-10 flex flex-wrap items-center gap-3 mt-6">
-        <a href="#maritime-glossary"
-           class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900/70 hover:bg-slate-800/90 text-white font-bold text-xs backdrop-blur-md border border-white/20 transition shadow-lg">
-            <span>📖</span>
-            <span>Panduan Istilah</span>
-        </a>
-        <a href="{{ route('tracking.map') }}"
-           class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold text-xs shadow-lg shadow-cyan-500/30 transition group border border-cyan-400/40">
-            <svg class="w-4 h-4 text-white group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
-            </svg>
-            <span>Buka Peta Pelayaran (AIS Map)</span>
-        </a>
+        <!-- Hero Action Buttons -->
+        <div class="flex flex-wrap items-center gap-3 mt-5 sm:mt-6">
+            <a href="#maritime-glossary"
+               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900/70 hover:bg-slate-800/90 text-white font-bold text-xs backdrop-blur-md border border-white/20 transition shadow-lg">
+                <span>📖</span>
+                <span>Panduan Istilah</span>
+            </a>
+            <a href="{{ route('tracking.map') }}"
+               class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold text-xs shadow-lg shadow-cyan-500/30 transition group border border-cyan-400/40">
+                <svg class="w-4 h-4 text-white group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
+                </svg>
+                <span>Buka Peta Pelayaran (AIS Map)</span>
+            </a>
+        </div>
     </div>
 </div>
 
@@ -89,7 +93,7 @@
             @if(Auth::check() && Auth::user()->isCustomer()) 👤 @elseif(Auth::check() && Auth::user()->isOperator()) 🚢 @else 🛡️ @endif
         </div>
         <div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
                 <h3 class="text-xs font-extrabold uppercase tracking-wider text-cyan-300">
                     MODE AKSES PENGGUNA: {{ Auth::user()?->role ?? 'TAMU' }}
                 </h3>
@@ -125,10 +129,10 @@
         </svg>
     </div>
 
-    <div class="flex items-center gap-4 relative z-10">
+    <div class="flex items-center gap-3.5 sm:gap-4 relative z-10">
         <!-- Container Ship Image Graphic for Valuation Card -->
         <div class="relative w-20 h-16 sm:w-24 sm:h-16 rounded-2xl overflow-hidden border border-cyan-500/50 shadow-lg shadow-cyan-500/25 shrink-0 group" style="background-color: #0b1326;">
-            <img src="{{ asset('images/cargo-ship-hero.jpg') }}?v={{ file_exists(public_path('images/cargo-ship-hero.jpg')) ? filemtime(public_path('images/cargo-ship-hero.jpg')) : 1 }}" 
+            <img src="/images/cargo-ship-hero.jpg?v={{ file_exists(public_path('images/cargo-ship-hero.jpg')) ? filemtime(public_path('images/cargo-ship-hero.jpg')) : 1 }}" 
                  alt="Container Vessel Valuation" 
                  class="w-full h-full object-cover object-center group-hover:scale-110 transition-transform duration-500">
             <div class="absolute inset-0 bg-gradient-to-t from-[#15223c]/80 via-transparent to-transparent"></div>
@@ -160,9 +164,9 @@
 </div>
 
 <!-- 5 Maritime KPI Metric Cards (Clean Enterprise Layout) -->
-<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
     <!-- Card 1: Total Kontainer -->
-    <div class="bg-[#15223c] p-5 rounded-2xl border border-slate-700/80 shadow-lg hover:border-cyan-500/40 transition group relative overflow-hidden flex flex-col justify-between" style="background-color: #15223c !important; border: 1px solid #273854 !important;">
+    <div class="bg-[#15223c] p-3.5 sm:p-5 rounded-2xl border border-slate-700/80 shadow-lg hover:border-cyan-500/40 transition group relative overflow-hidden flex flex-col justify-between" style="background-color: #15223c !important; border: 1px solid #273854 !important;">
         <div class="flex items-center justify-between text-slate-400 mb-2">
             <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Kontainer <span class="text-[10px] text-slate-500 font-normal font-mono">(Total Shipments)</span></span>
             <div class="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-400 border border-blue-500/20 flex items-center justify-center font-bold text-sm group-hover:scale-110 transition">
@@ -266,7 +270,7 @@
 <div id="vessels-section" class="bg-gradient-to-r from-slate-900 to-slate-800 rounded-3xl p-6 text-white shadow-lg border border-slate-700/60">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
         <div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping"></span>
                 <h2 class="text-lg font-black tracking-tight text-white">
                     @if($user && $user->isCustomer())
@@ -302,7 +306,7 @@
         @forelse($metrics['active_vessels'] as $vessel)
             <div class="p-4 rounded-2xl bg-slate-800/80 border border-slate-700/80 hover:border-cyan-500/50 transition">
                 <div class="flex items-center justify-between mb-3">
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
                         <div class="w-8 h-8 rounded-lg bg-cyan-500/10 text-cyan-400 flex items-center justify-center font-bold text-base">
                             🚢
                         </div>
@@ -344,7 +348,7 @@
                 </div>
             </div>
         @empty
-            <div class="col-span-3 text-center py-6 text-slate-400 text-xs">
+            <div class="col-span-full text-center py-6 text-slate-400 text-xs">
                 Tidak ada data armada kapal maritim yang aktif.
             </div>
         @endforelse
@@ -414,7 +418,7 @@
                 <h3 class="text-base font-extrabold text-white tracking-tight">Daftar Pengiriman Kontainer</h3>
                 <p class="text-xs text-slate-400 mt-0.5">Filter berdasarkan nomor resi, status pelayaran, carrier, pelabuhan rute, dan keterlambatan</p>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
                 @if(Auth::check() && (Auth::user()->isAdmin() || Auth::user()->isOperator()))
                     <button type="button" onclick="document.getElementById('createShipmentModal').classList.remove('hidden')"
                             class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold text-xs shadow-lg shadow-cyan-500/25 transition cursor-pointer">
@@ -728,7 +732,7 @@
         <!-- Customer View: My Recent Cargo Alerts -->
         <div class="bg-[#15223c] p-6 rounded-2xl border border-slate-700/80 shadow-xl">
             <div class="flex items-center justify-between mb-4">
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
                     <span class="p-1.5 rounded-lg bg-cyan-950 text-cyan-400 border border-cyan-800">🔔</span>
                     <h3 class="text-sm font-extrabold text-white tracking-tight">Pemberitahuan Terkini Kargo Anda</h3>
                 </div>
@@ -757,7 +761,7 @@
         <!-- Admin & Operator View: Operational Audit Log Feed -->
         <div class="bg-[#15223c] p-6 rounded-2xl border border-slate-700/80 shadow-xl">
             <div class="flex items-center justify-between mb-4">
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
                     <span class="p-1.5 rounded-lg bg-purple-950 text-purple-400 border border-purple-800">🛡️</span>
                     <h3 class="text-sm font-extrabold text-white tracking-tight">Jejak Audit Aktivitas Sistem Terkini</h3>
                 </div>
@@ -767,7 +771,7 @@
             </div>
             <div class="space-y-3">
                 @forelse($metrics['recent_audit_logs'] as $log)
-                    <div class="p-3 rounded-xl bg-[#0d172c] border border-slate-800 flex items-center justify-between text-xs">
+                    <div class="p-3 rounded-xl bg-[#0d172c] border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
                         <div>
                             <div class="font-bold text-slate-200 flex items-center gap-2">
                                 <span class="px-1.5 py-0.5 rounded bg-purple-900/60 text-purple-300 font-mono text-[10px] uppercase font-bold border border-purple-700/60">{{ $log->action }}</span>
@@ -788,7 +792,7 @@
     <div class="bg-[#15223c] p-6 rounded-2xl border border-slate-700/80 shadow-xl flex flex-col justify-between">
         <div>
             <div class="flex items-center justify-between mb-4">
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
                     <span class="p-1.5 rounded-lg bg-emerald-950 text-emerald-400 border border-emerald-800">🔒</span>
                     <h3 class="text-sm font-extrabold text-white tracking-tight">Keamanan Data & Isolasi Multi-Tenant</h3>
                 </div>
@@ -822,7 +826,7 @@
 <div id="maritime-glossary" class="bg-[#15223c] p-6 sm:p-8 rounded-3xl border border-slate-800 shadow-xl space-y-6">
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-800 pb-4">
         <div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
                 <span class="p-2 rounded-xl bg-cyan-950 text-cyan-400 border border-cyan-800 text-lg">📚</span>
                 <h2 class="text-lg font-black text-white tracking-tight">Panduan & Glosarium Istilah Logistik Maritim</h2>
             </div>
@@ -838,7 +842,7 @@
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <!-- Item 1: AIS -->
         <div class="p-4 rounded-2xl bg-[#0d172c] border border-slate-800 space-y-1.5">
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
                 <span class="text-base">📡</span>
                 <h4 class="text-xs font-bold text-white">AIS (Automatic Identification System)</h4>
             </div>
@@ -849,7 +853,7 @@
 
         <!-- Item 2: ETA vs Expected Arrival -->
         <div class="p-4 rounded-2xl bg-[#0d172c] border border-slate-800 space-y-1.5">
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
                 <span class="text-base">⏱️</span>
                 <h4 class="text-xs font-bold text-white">ETA vs Jadwal Awal (Expected)</h4>
             </div>
@@ -861,7 +865,7 @@
 
         <!-- Item 3: UN/LOCODE -->
         <div class="p-4 rounded-2xl bg-[#0d172c] border border-slate-800 space-y-1.5">
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
                 <span class="text-base">⚓</span>
                 <h4 class="text-xs font-bold text-white">UN/LOCODE (Kode Pelabuhan PBB)</h4>
             </div>
@@ -872,7 +876,7 @@
 
         <!-- Item 4: Delay Severity -->
         <div class="p-4 rounded-2xl bg-[#0d172c] border border-slate-800 space-y-1.5">
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
                 <span class="text-base">⚠️</span>
                 <h4 class="text-xs font-bold text-white">Tingkat Keterlambatan (Delay Severity)</h4>
             </div>
@@ -885,7 +889,7 @@
 
         <!-- Item 5: HS Code -->
         <div class="p-4 rounded-2xl bg-[#0d172c] border border-slate-800 space-y-1.5">
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
                 <span class="text-base">📋</span>
                 <h4 class="text-xs font-bold text-white">HS Code (Harmonized System)</h4>
             </div>
@@ -896,7 +900,7 @@
 
         <!-- Item 6: Port Congestion & Berthing -->
         <div class="p-4 rounded-2xl bg-[#0d172c] border border-slate-800 space-y-1.5">
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
                 <span class="text-base">🏗️</span>
                 <h4 class="text-xs font-bold text-white">Antrean Sandar (Port Congestion)</h4>
             </div>

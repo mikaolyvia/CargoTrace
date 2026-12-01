@@ -7,48 +7,19 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-        }
-
         body {
             background-color: #050b14;
-            background-image: 
-                radial-gradient(circle at 15% 50%, rgba(6, 182, 212, 0.15), transparent 25%),
-                radial-gradient(circle at 85% 30%, rgba(59, 130, 246, 0.18), transparent 30%),
-                linear-gradient(135deg, rgba(5, 11, 20, 0.88) 0%, rgba(10, 25, 47, 0.82) 50%, rgba(2, 6, 23, 0.94) 100%),
-                url('https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=2400&q=85');
-            background-size: cover;
-            background-position: center center;
-            background-repeat: no-repeat;
-            background-attachment: fixed;
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
             min-height: 100vh;
+            min-height: 100dvh;
             display: flex;
             align-items: center;
             justify-content: center;
             color: #f1f5f9;
-            padding: 1.5rem;
             position: relative;
             overflow-x: hidden;
-        }
-
-        /* Subtle animated radar / marine grid lines overlay */
-        body::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background-image: 
-                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
-            background-size: 60px 60px;
-            pointer-events: none;
-            z-index: 1;
         }
 
         .login-wrapper {
@@ -64,7 +35,7 @@
             backdrop-filter: blur(24px);
             -webkit-backdrop-filter: blur(24px);
             border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 28px;
+            border-radius: 24px;
             box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.7),
                         0 0 50px rgba(6, 182, 212, 0.1);
             overflow: hidden;
@@ -137,13 +108,21 @@
         }
     </style>
 </head>
-<body>
+<body class="p-4 sm:p-6">
+    <!-- Viewport-Locked Hosted Background (Consistent across Mobile & Desktop) -->
+    <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden bg-[#050b14]" aria-hidden="true">
+        <img src="/images/cargo-ship-hero.jpg?v={{ file_exists(public_path('images/cargo-ship-hero.jpg')) ? filemtime(public_path('images/cargo-ship-hero.jpg')) : 1 }}"
+             alt=""
+             class="w-full h-full object-cover object-center opacity-45">
+        <div class="absolute inset-0" style="background: radial-gradient(circle at 15% 50%, rgba(6, 182, 212, 0.16), transparent 28%), radial-gradient(circle at 85% 30%, rgba(59, 130, 246, 0.18), transparent 32%), linear-gradient(135deg, rgba(5, 11, 20, 0.88) 0%, rgba(10, 25, 47, 0.82) 50%, rgba(2, 6, 23, 0.94) 100%);"></div>
+        <div class="absolute inset-0" style="background-image: linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px); background-size: 60px 60px;"></div>
+    </div>
 
     <div class="login-wrapper">
         <div class="port-card grid grid-cols-1 lg:grid-cols-12">
             
             <!-- Left Panel: Maritime Port Branding & Atmosphere -->
-            <div class="lg:col-span-5 p-8 sm:p-10 bg-gradient-to-br from-slate-950/90 via-slate-900/80 to-blue-950/60 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-800/80 relative">
+            <div class="lg:col-span-5 p-6 sm:p-10 bg-gradient-to-br from-slate-950/90 via-slate-900/80 to-blue-950/60 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-800/80 relative">
                 <div>
                     <!-- Top Port Badge -->
                     <div class="flex items-center gap-3 mb-8">
@@ -205,7 +184,7 @@
             </div>
 
             <!-- Right Panel: Clean, Standard & Easy Login Form -->
-            <div class="lg:col-span-7 p-8 sm:p-12 flex flex-col justify-center bg-slate-900/60">
+            <div class="lg:col-span-7 p-6 sm:p-12 flex flex-col justify-center bg-slate-900/60">
                 <div class="max-w-md w-full mx-auto">
                     
                     <!-- Header -->
@@ -255,7 +234,7 @@
                         <div class="flex items-center justify-between mb-2">
                             <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Pilih Akun (Hanya Mengisi Email):</span>
                         </div>
-                        <div class="grid grid-cols-3 gap-2 mb-2">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-2">
                             <button type="button" onclick="fillEmail('admin@cargotrace.com', this)" 
                                     class="role-chip py-2 px-2 rounded-xl text-center text-xs font-semibold text-slate-300">
                                 🛡️ Admin

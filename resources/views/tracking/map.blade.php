@@ -351,6 +351,7 @@
                     width: 100% !important;
                     flex: 1 1 100% !important;
                     max-width: 100% !important;
+                    min-width: 0 !important;
                 }
             }
             #map {
@@ -359,6 +360,12 @@
                 min-height: 560px !important;
                 position: relative;
                 z-index: 10;
+            }
+            @media (max-width: 767px) {
+                #map {
+                    height: 440px !important;
+                    min-height: 400px !important;
+                }
             }
         </style>
 
@@ -369,10 +376,10 @@
                 <!-- Map Container with High-Altitude Viewport & Seamless Glass Controls -->
                 <div class="relative w-full rounded-3xl overflow-hidden border border-slate-700/80 shadow-2xl bg-slate-950">
                     <!-- Interactive Leaflet Map Instance -->
-                    <div id="map" class="w-full h-[660px] z-10"></div>
+                    <div id="map" class="w-full h-[440px] md:h-[660px] z-10"></div>
 
                     <!-- Floating Top-Left Controls: Basemap & Geographical Labels Selector + Traffic Density -->
-                    <div class="absolute top-3 left-14 z-20 flex flex-wrap items-center gap-2">
+                    <div class="absolute top-2.5 left-12 sm:top-3 sm:left-14 z-20 flex flex-wrap items-center gap-1.5 sm:gap-2 max-w-[calc(100%-3.5rem)] sm:max-w-none">
                         <!-- Basemap & Labels Dropdown / Switcher -->
                         <div class="relative">
                             <button type="button"
@@ -416,7 +423,7 @@
                     </div>
 
                     <!-- Floating Top-Right Controls: Global View, Fit All Routes, Fit Selected Route, & Expand Panel Button -->
-                    <div class="absolute top-3 right-3 z-20 flex items-center gap-2">
+                    <div class="absolute bottom-16 right-2.5 sm:bottom-auto sm:top-3 sm:right-3 z-20 flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
                         <!-- Fit Selected Route -->
                         <button type="button"
                                 id="btn-floating-fit-route"
@@ -461,7 +468,7 @@
                     </div>
 
                     <!-- Floating Bottom-Center Legend Bar -->
-                    <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 px-3.5 py-1.5 rounded-2xl bg-slate-950/90 border border-slate-800 shadow-2xl backdrop-blur-md flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 text-[11px] text-white select-none">
+                    <div class="absolute bottom-2.5 sm:bottom-3 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-1.25rem)] sm:w-auto px-2.5 sm:px-3.5 py-1.5 rounded-2xl bg-slate-950/90 border border-slate-800 shadow-2xl backdrop-blur-md flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-[10px] sm:text-[11px] text-white select-none">
                         <div class="flex items-center gap-1">
                             <span class="text-cyan-400 font-bold">⚓</span>
                             <span class="text-slate-300">Pelabuhan</span>
@@ -525,12 +532,11 @@
                     <!-- Panel Header with Vessel Image Thumbnail & Collapse Button -->
                     <div class="flex items-start justify-between gap-2.5 pb-2.5 border-b border-slate-700/80">
                         <div class="flex items-center gap-2.5 min-w-0">
-                            <div class="w-16 h-12 rounded-xl overflow-hidden bg-slate-800 shrink-0 border border-slate-200 shadow-xs relative">
+                            <div class="w-16 h-12 rounded-xl overflow-hidden bg-slate-800 shrink-0 border border-slate-700/80 shadow-xs relative">
                                 <img id="panel-vessel-thumb"
-                                     src="https://images.unsplash.com/photo-1559136555-9303baea8ebd?w=400&auto=format&fit=crop&q=80"
+                                     src="/images/cargo-ship-hero.jpg?v={{ file_exists(public_path('images/cargo-ship-hero.jpg')) ? filemtime(public_path('images/cargo-ship-hero.jpg')) : 1 }}"
                                      alt="Vessel Thumbnail"
-                                     class="w-full h-full object-cover"
-                                     onerror="this.src='https://images.unsplash.com/photo-1518241353330-0f7941c2d9b5?w=400&auto=format&fit=crop&q=80'">
+                                     class="w-full h-full object-cover object-center">
                             </div>
                             <div class="min-w-0">
                                 <h3 id="panel-vessel-name-clean" class="text-sm font-black text-white tracking-tight leading-tight truncate">
@@ -1964,8 +1970,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (detailCol && mapCol) {
             detailCol.style.display = 'block';
-            mapCol.style.flex = '1 1 73%';
-            mapCol.style.width = '73%';
+            mapCol.style.flex = '';
+            mapCol.style.width = '';
             if (expandBtn) expandBtn.classList.add('hidden');
             setTimeout(() => { if (map) map.invalidateSize(); }, 200);
         }
