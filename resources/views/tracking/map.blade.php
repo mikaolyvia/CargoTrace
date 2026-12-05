@@ -58,10 +58,34 @@
             </a>
 
             <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs border border-slate-700 shadow-xs">
-                <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+                <span class="w-2 h-2 rounded-full {{ $hasLiveAis ? 'bg-emerald-400 animate-pulse' : 'bg-cyan-400 animate-pulse' }}"></span>
                 <span class="text-slate-400">Moda:</span>
-                <span class="font-bold font-mono text-cyan-300">SIMULATED AIS</span>
+                <span class="font-bold font-mono {{ $hasLiveAis ? 'text-emerald-300' : 'text-cyan-300' }}">
+                    {{ $hasLiveAis ? 'LIVE AIS (OPEN WATERS)' : 'HYBRID / SIMULATED AIS' }}
+                </span>
             </div>
+
+            @if(!Auth::user()?->isCustomer())
+                <!-- Real Open Waters AIS & Port Calls Sync (Operator & Administrator Only) -->
+                <form method="POST" action="{{ route('tracking.sync_ais') }}" class="inline">
+                    @csrf
+                    <button type="submit"
+                            title="Ambil posisi kapal aktual terbaru dari Open Waters AIS API"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs shadow-md shadow-cyan-500/20 transition cursor-pointer">
+                        <span>🛰️</span>
+                        <span>Sync Live AIS</span>
+                    </button>
+                </form>
+                <form method="POST" action="{{ route('tracking.sync_port_calls') }}" class="inline">
+                    @csrf
+                    <button type="submit"
+                            title="Sinkronkan riwayat Port Calls (Tanjung Priok & Rotterdam) dari AIS Trail"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs shadow-md shadow-amber-500/20 transition cursor-pointer">
+                        <span>⚓</span>
+                        <span>Sync Port Calls</span>
+                    </button>
+                </form>
+            @endif
 
             @if(!Auth::user()?->isCustomer() && $selectedShipment && $selectedShipment->vessel)
                 <!-- AIS Simulation Trigger (Operator & Administrator Only) -->
@@ -106,8 +130,13 @@
             </span>
             <span class="text-slate-600">•</span>
             <span class="flex items-center gap-1.5">
-                <span class="text-amber-400">🛰️</span>
-                <b>Posisi Kapal:</b> <span class="text-slate-200">SIMULATED (Nautical Waypoints Navigation)</span>
+                <span class="text-emerald-400">🛰️</span>
+                <b>AIS Vessel:</b> <span class="text-slate-200">Open Waters AIS (Live/Delayed) &amp; Simulated Fallback</span>
+            </span>
+            <span class="text-slate-600">•</span>
+            <span class="flex items-center gap-1.5">
+                <span class="text-amber-400">📋</span>
+                <b>Port Calls:</b> <span class="text-slate-200">AIS Trail (Historical 7d Free Tier)</span>
             </span>
             <span class="text-slate-600">•</span>
             <span class="flex items-center gap-1.5">
@@ -238,7 +267,7 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+                <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
                     <div>
                         <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Armada Kapal</label>
                         <select name="vessel_id" class="w-full px-2 py-1.5 bg-[#0d172c] border border-slate-700 text-slate-200 rounded-xl text-xs outline-hidden font-semibold">
@@ -285,6 +314,16 @@
                             <option value="IN_TRANSIT" {{ ($filters['status'] ?? '') == 'IN_TRANSIT' ? 'selected' : '' }}>In Transit</option>
                             <option value="DELIVERED" {{ ($filters['status'] ?? '') == 'DELIVERED' ? 'selected' : '' }}>Delivered / Arrived</option>
                             <option value="DELAYED" {{ ($filters['status'] ?? '') == 'DELAYED' ? 'selected' : '' }}>Delayed Only</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Sumber Data AIS</label>
+                        <select name="data_source" class="w-full px-2 py-1.5 bg-[#0d172c] border border-slate-700 text-slate-200 rounded-xl text-xs outline-hidden font-semibold">
+                            <option value="">Semua Sumber</option>
+                            <option value="LIVE_AIS" {{ ($filters['data_source'] ?? '') == 'LIVE_AIS' ? 'selected' : '' }}>Live AIS</option>
+                            <option value="DELAYED_AIS" {{ ($filters['data_source'] ?? '') == 'DELAYED_AIS' ? 'selected' : '' }}>Delayed / Stale AIS</option>
+                            <option value="SIMULATED" {{ ($filters['data_source'] ?? '') == 'SIMULATED' ? 'selected' : '' }}>Simulated Data</option>
                         </select>
                     </div>
 
@@ -485,20 +524,25 @@
                         </div>
                         <span class="text-slate-700">|</span>
                         <div class="flex items-center gap-1">
-                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                            <span class="text-slate-300">On Time</span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                            <span class="text-slate-300">Live AIS</span>
                         </div>
                         <div class="flex items-center gap-1">
-                            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-                            <span class="text-slate-300">Delay (Low)</span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                            <span class="text-slate-300">Delayed AIS</span>
                         </div>
                         <div class="flex items-center gap-1">
-                            <span class="w-2 h-2 rounded-full bg-orange-500"></span>
-                            <span class="text-slate-300">Delay (Med)</span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-purple-400"></span>
+                            <span class="text-slate-300">Historical Port Calls</span>
                         </div>
+                        <div class="flex items-center gap-1">
+                            <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+                            <span class="text-slate-300">Simulated Data</span>
+                        </div>
+                        <span class="text-slate-700">|</span>
                         <div class="flex items-center gap-1">
                             <span class="w-2 h-2 rounded-full bg-rose-500"></span>
-                            <span class="text-slate-300">Delay (High)</span>
+                            <span class="text-slate-300">Delay Alert</span>
                         </div>
                     </div>
                 </div>
@@ -542,13 +586,27 @@
                                 <h3 id="panel-vessel-name-clean" class="text-sm font-black text-white tracking-tight leading-tight truncate">
                                     {{ $selectedShipment->vessel?->name ?? 'MV Ocean Breeze' }}
                                 </h3>
-                                <div class="text-[11px] text-slate-500 font-mono font-semibold truncate mt-0.5">
+                                <div class="text-[11px] text-slate-400 font-mono font-semibold truncate mt-0.5">
                                     <span id="panel-vessel-imo-clean">IMO {{ $selectedShipment->vessel?->imo_number ?? '9876543' }}</span>
+                                    <span class="text-slate-600">•</span>
+                                    <span id="panel-vessel-mmsi-clean">MMSI {{ $selectedShipment->vessel?->mmsi ?? '-' }}</span>
                                 </div>
-                                <div class="mt-0.5">
+                                <div class="mt-0.5 flex flex-wrap items-center gap-1">
                                     <span id="panel-status-pill" class="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[9px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">
                                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                                         <span id="panel-status-pill-text">{{ $selectedShipment->current_status === 'DELIVERED' ? 'ARRIVED' : 'IN TRANSIT' }}</span>
+                                    </span>
+                                    @php
+                                        $selAisMode = $etaDetails['ais_mode'] ?? 'SIMULATED';
+                                        $selValidity = $etaDetails['validity_status'] ?? 'SIMULATED';
+                                        $selBadgeClass = $selAisMode === 'LIVE_AIS'
+                                            ? 'bg-emerald-950/90 text-emerald-300 border-emerald-700'
+                                            : ($selAisMode === 'DELAYED_AIS'
+                                                ? 'bg-amber-950/90 text-amber-300 border-amber-700'
+                                                : 'bg-indigo-950/90 text-indigo-300 border-indigo-700');
+                                    @endphp
+                                    <span id="panel-ais-source-badge" class="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[9px] font-extrabold border {{ $selBadgeClass }}">
+                                        {{ $selAisMode === 'LIVE_AIS' ? 'Live AIS' : ($selAisMode === 'DELAYED_AIS' ? ($selValidity === 'STALE' ? 'Expired AIS' : 'Delayed AIS') : 'Simulated Data') }}
                                     </span>
                                 </div>
                             </div>
@@ -588,6 +646,12 @@
                                 id="tab-btn-history"
                                 class="pb-2 px-1 border-b-2 border-transparent text-slate-400 hover:text-white transition flex items-center gap-1 cursor-pointer shrink-0">
                             <span>Riwayat</span>
+                        </button>
+                        <button type="button"
+                                onclick="switchTrackingTab('portcalls')"
+                                id="tab-btn-portcalls"
+                                class="pb-2 px-1 border-b-2 border-transparent text-slate-400 hover:text-white transition flex items-center gap-1 cursor-pointer shrink-0">
+                            <span>⚓ Port Calls</span>
                         </button>
                         <button type="button"
                                 onclick="switchTrackingTab('weather')"
@@ -719,10 +783,18 @@
 
                             <div class="py-1.5 flex items-center justify-between">
                                 <span class="text-slate-300 flex items-center gap-1.5">
-                                    <span>🕒</span> <span>Update :</span>
+                                    <span>🕒</span> <span>Update AIS (UTC) :</span>
                                 </span>
                                 <span id="panel-clean-last-update" class="font-mono text-cyan-400 text-[10px]">
-                                    {{ $selectedShipment->vessel?->last_position_at ? $selectedShipment->vessel->last_position_at->format('d M H:i (T)') : 'Realtime' }}
+                                    {{ $selectedShipment->vessel?->last_ais_timestamp ? $selectedShipment->vessel->last_ais_timestamp->copy()->utc()->format('d M H:i') . ' UTC' : ($selectedShipment->vessel?->last_position_at ? $selectedShipment->vessel->last_position_at->format('d M H:i (T)') : 'Simulated') }}
+                                </span>
+                            </div>
+                            <div class="py-1.5 flex items-center justify-between">
+                                <span class="text-slate-300 flex items-center gap-1.5">
+                                    <span>📡</span> <span>Sumber Data :</span>
+                                </span>
+                                <span id="panel-clean-data-source" class="font-mono font-bold text-[10px] text-slate-200">
+                                    {{ $etaDetails['data_source_label'] ?? 'Simulated Data' }}
                                 </span>
                             </div>
                         </div>
@@ -917,6 +989,45 @@
                         </div>
                     </div>
 
+                    <!-- TAB 4b: Historical Port Calls (AIS Trail) Content -->
+                    <div id="tab-content-portcalls" class="space-y-2.5 hidden">
+                        <div class="p-2.5 rounded-2xl bg-[#0d172c] border border-purple-800/70 text-slate-200 text-[10px] space-y-1">
+                            <div class="flex items-center justify-between font-bold text-purple-300 text-[11px]">
+                                <span>Historical Port Calls (AIS Trail)</span>
+                                <span class="px-1.5 py-0.5 rounded bg-purple-950 text-purple-300 border border-purple-700 text-[9px]">HISTORIS</span>
+                            </div>
+                            <p class="text-slate-400 leading-relaxed">
+                                {{ $aisTrailLimitations['notes'] ?? 'Data port calls bersumber dari arsip AIS Trail (bukan stream real-time).' }}
+                            </p>
+                        </div>
+
+                        <div class="space-y-2 max-h-72 overflow-y-auto pr-1">
+                            @forelse(($selectedVesselPortCalls ?? collect()) as $pc)
+                                <div class="p-2.5 rounded-xl bg-[#0d172c] border border-slate-700/80 text-slate-200 text-xs space-y-1">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="font-bold text-white text-[11px]">{{ $pc->port_name }} {{ $pc->port_locode ? "({$pc->port_locode})" : '' }}</span>
+                                        <span class="px-1.5 py-0.5 rounded bg-purple-950/90 text-purple-300 border border-purple-800 text-[9px] font-bold">{{ $pc->status }}</span>
+                                    </div>
+                                    <div class="text-[10px] text-slate-300 space-y-0.5">
+                                        @if($pc->arrival_time)
+                                            <div>Tiba (UTC): <b class="font-mono text-emerald-300">{{ $pc->arrival_time->copy()->utc()->format('d M Y, H:i') }} UTC</b></div>
+                                        @endif
+                                        @if($pc->departure_time)
+                                            <div>Berangkat (UTC): <b class="font-mono text-cyan-300">{{ $pc->departure_time->copy()->utc()->format('d M Y, H:i') }} UTC</b></div>
+                                        @endif
+                                        @if($pc->previous_port_name || $pc->next_port_name)
+                                            <div class="text-slate-400">
+                                                {{ $pc->previous_port_name ?? '-' }} &rarr; <b>{{ $pc->port_name }}</b> &rarr; {{ $pc->next_port_name ?? '-' }}
+                                            </div>
+                                        @endif
+                                    </div>
+                                </div>
+                            @empty
+                                <div class="text-center py-6 text-slate-400 text-xs">Belum ada riwayat port calls tersimpan untuk kapal ini.</div>
+                            @endforelse
+                        </div>
+                    </div>
+
                     <!-- TAB 3: Cuaca & Laut Content -->
                     <div id="tab-content-weather" class="space-y-2.5 hidden">
                         <div class="p-3 rounded-2xl bg-[#0d172c] border border-sky-800/80 text-slate-200 text-xs space-y-1.5">
@@ -1064,6 +1175,73 @@
                 </div>
             </div>
         @endif
+
+        <!-- Port Calls (Arrivals & Departures) & Provider Health Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <!-- Arrivals Board -->
+            <div class="bg-[#15223c] rounded-3xl p-5 border border-slate-700/80 shadow-lg space-y-3">
+                <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-700/80">
+                    <div>
+                        <h3 class="text-sm font-extrabold text-white">Daftar Kedatangan Kapal (Arrivals)</h3>
+                        <p class="text-[11px] text-slate-400">Tanjung Priok, Rotterdam &amp; pelabuhan terhubung</p>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full bg-purple-950/90 text-purple-300 border border-purple-700 text-[10px] font-bold">
+                        Historical Port Calls
+                    </span>
+                </div>
+                <div class="space-y-2 max-h-60 overflow-y-auto pr-1">
+                    @forelse($portArrivals as $call)
+                        <div class="p-2.5 rounded-xl bg-[#0d172c] border border-slate-700/80 text-xs flex items-center justify-between gap-3">
+                            <div class="min-w-0">
+                                <div class="font-bold text-white truncate">{{ $call->vessel_name ?? $call->vessel?->name ?? 'Vessel' }} <span class="text-cyan-400 font-mono text-[10px]">MMSI {{ $call->mmsi ?? '-' }}</span></div>
+                                <div class="text-[11px] text-slate-300">{{ $call->port_name }} ({{ $call->port_locode ?? '-' }})</div>
+                                @if($call->previous_port_name)
+                                    <div class="text-[10px] text-slate-400">Dari: {{ $call->previous_port_name }}</div>
+                                @endif
+                            </div>
+                            <div class="text-right shrink-0">
+                                <div class="font-mono font-bold text-emerald-400 text-[11px]">{{ $call->arrival_time ? $call->arrival_time->copy()->utc()->format('d M H:i') . ' UTC' : '-' }}</div>
+                                <span class="px-1.5 py-0.5 rounded bg-purple-950 text-purple-300 border border-purple-800 text-[9px] font-bold">{{ $call->status }}</span>
+                            </div>
+                        </div>
+                    @empty
+                        <div class="text-center py-6 text-slate-400 text-xs">Belum ada data kedatangan port calls tersimpan.</div>
+                    @endforelse
+                </div>
+            </div>
+
+            <!-- Departures Board -->
+            <div class="bg-[#15223c] rounded-3xl p-5 border border-slate-700/80 shadow-lg space-y-3">
+                <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-700/80">
+                    <div>
+                        <h3 class="text-sm font-extrabold text-white">Daftar Keberangkatan Kapal (Departures)</h3>
+                        <p class="text-[11px] text-slate-400">Riwayat keberangkatan &amp; pelabuhan tujuan berikutnya</p>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full bg-purple-950/90 text-purple-300 border border-purple-700 text-[10px] font-bold">
+                        AIS Trail Free Tier
+                    </span>
+                </div>
+                <div class="space-y-2 max-h-60 overflow-y-auto pr-1">
+                    @forelse($portDepartures as $call)
+                        <div class="p-2.5 rounded-xl bg-[#0d172c] border border-slate-700/80 text-xs flex items-center justify-between gap-3">
+                            <div class="min-w-0">
+                                <div class="font-bold text-white truncate">{{ $call->vessel_name ?? $call->vessel?->name ?? 'Vessel' }} <span class="text-cyan-400 font-mono text-[10px]">MMSI {{ $call->mmsi ?? '-' }}</span></div>
+                                <div class="text-[11px] text-slate-300">{{ $call->port_name }} ({{ $call->port_locode ?? '-' }})</div>
+                                @if($call->next_port_name)
+                                    <div class="text-[10px] text-slate-400">Tujuan Berikutnya: {{ $call->next_port_name }}</div>
+                                @endif
+                            </div>
+                            <div class="text-right shrink-0">
+                                <div class="font-mono font-bold text-cyan-400 text-[11px]">{{ $call->departure_time ? $call->departure_time->copy()->utc()->format('d M H:i') . ' UTC' : '-' }}</div>
+                                <span class="px-1.5 py-0.5 rounded bg-purple-950 text-purple-300 border border-purple-800 text-[9px] font-bold">{{ $call->status }}</span>
+                            </div>
+                        </div>
+                    @empty
+                        <div class="text-center py-6 text-slate-400 text-xs">Belum ada data keberangkatan port calls tersimpan.</div>
+                    @endforelse
+                </div>
+            </div>
+        </div>
     @else
         <!-- Empty State for Empty Filter Result -->
         <div class="bg-[#15223c] rounded-3xl p-12 text-center border border-slate-700/80 shadow-lg space-y-3">
@@ -1225,13 +1403,23 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function createVesselIcon(vesselData, isSelected = false) {
         const isDelivered = (vesselData.status === 'MOORED' || vesselData.speed_knots <= 0.1);
-        let color = '#0284c7';
-        if (isDelivered) {
-            color = '#10b981';
-        } else if (vesselData.is_delayed) {
-            if (vesselData.severity === 'HIGH') color = '#ef4444';
-            else if (vesselData.severity === 'MEDIUM') color = '#f59e0b';
-            else color = '#fb923c';
+        const dataType = vesselData.data_type || 'SIMULATED';
+        const validity = vesselData.validity_status || 'SIMULATED';
+
+        // Distinct marker colors by data source / freshness:
+        // Live AIS = Emerald (#10b981), Delayed/Expired AIS = Amber (#f59e0b), Simulated = Indigo (#6366f1)
+        let color = '#6366f1'; // Simulated Data default
+        if (dataType === 'LIVE_AIS' && validity === 'LIVE') {
+            color = '#10b981'; // Live AIS
+        } else if (dataType === 'DELAYED_AIS' || validity === 'STALE' || validity === 'DELAYED') {
+            color = '#f59e0b'; // Delayed / Stale AIS
+        } else if (isDelivered) {
+            color = '#059669';
+        }
+
+        // Delay alert ring if shipment schedule itself is delayed
+        if (vesselData.is_delayed && vesselData.severity === 'HIGH') {
+            color = '#ef4444';
         }
 
         const borderStyle = isSelected ? '3px solid #ffffff' : '2px solid #ffffff';
@@ -1320,13 +1508,47 @@ document.addEventListener('DOMContentLoaded', function () {
             selectShipment(s.id);
         });
 
+        const sourceBadgeColor = (s.vessel.data_type === 'LIVE_AIS' && s.vessel.validity_status === 'LIVE')
+            ? 'background:#d1fae5;color:#065f46;border:1px solid #6ee7b7;'
+            : (s.vessel.data_type === 'DELAYED_AIS'
+                ? 'background:#fef3c7;color:#92400e;border:1px solid #fcd34d;'
+                : 'background:#e0e7ff;color:#3730a3;border:1px solid #a5b4fc;');
+
+        const sourceBadgeText = (s.vessel.data_type === 'LIVE_AIS' && s.vessel.validity_status === 'LIVE')
+            ? 'LIVE AIS'
+            : (s.vessel.validity_status === 'STALE' ? 'EXPIRED AIS' : (s.vessel.data_type === 'DELAYED_AIS' ? 'DELAYED AIS' : 'SIMULATED DATA'));
+
+        vesselMarker.bindPopup(`
+            <div style="font-family:inherit;font-size:12px;min-width:220px;line-height:1.45;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px;">
+                    <span style="font-weight:800;font-size:13px;color:#0f172a;">🚢 ${s.vessel.name}</span>
+                    <span style="font-size:9px;font-weight:800;padding:2px 6px;border-radius:999px;${sourceBadgeColor}">${sourceBadgeText}</span>
+                </div>
+                <div style="font-size:11px;color:#334155;font-family:monospace;">
+                    MMSI: <b>${s.vessel.mmsi || '-'}</b> • IMO: <b>${s.vessel.imo_number || '-'}</b>
+                </div>
+                <div style="font-size:11px;color:#334155;margin-top:4px;">
+                    Kecepatan: <b>${s.vessel.speed_knots} kn</b> • Haluan: <b>${s.vessel.heading_degrees}°</b>
+                </div>
+                <div style="font-size:10px;color:#475569;margin-top:3px;">
+                    AIS Timestamp: <b style="font-family:monospace;">${s.vessel.ais_timestamp || s.vessel.last_position_at}</b>
+                </div>
+                <div style="font-size:10px;color:#64748b;">
+                    Sumber: <b>${s.vessel.data_source_label || s.vessel.data_source}</b>
+                </div>
+            </div>
+        `);
+
         // Tooltip above vessel
+        const tooltipDotColor = (s.vessel.data_type === 'LIVE_AIS' && s.vessel.validity_status === 'LIVE')
+            ? '#10b981'
+            : (s.vessel.data_type === 'DELAYED_AIS' ? '#f59e0b' : '#6366f1');
         const tooltipHtml = `
             <div style="font-family:inherit;font-size:11px;font-weight:800;color:#0f172a;padding:2px 4px;text-align:center;">
                 <div>${s.vessel.name}</div>
-                <div style="font-size:9px;color:#059669;font-weight:700;display:flex;align-items:center;justify-content:center;gap:3px;margin-top:1px;">
-                    <span style="width:5px;height:5px;border-radius:50%;background:#10b981;display:inline-block;"></span>
-                    <span>${s.operational_status || 'In Transit'}</span>
+                <div style="font-size:9px;color:#334155;font-weight:700;display:flex;align-items:center;justify-content:center;gap:3px;margin-top:1px;">
+                    <span style="width:5px;height:5px;border-radius:50%;background:${tooltipDotColor};display:inline-block;"></span>
+                    <span>${sourceBadgeText}</span>
                 </div>
             </div>
         `;
@@ -1678,9 +1900,28 @@ document.addEventListener('DOMContentLoaded', function () {
         // Update Right Detail Card DOM Fields
         const vesselName = s.vessel ? s.vessel.name : 'MV Ocean Breeze';
         const imoNum = s.vessel ? s.vessel.imo_number : '9876543';
+        const mmsiNum = s.vessel && s.vessel.mmsi ? s.vessel.mmsi : '-';
 
         document.getElementById('panel-vessel-name-clean').textContent = vesselName;
         document.getElementById('panel-vessel-imo-clean').textContent = `IMO ${imoNum}`;
+        const mmsiCleanEl = document.getElementById('panel-vessel-mmsi-clean');
+        if (mmsiCleanEl) mmsiCleanEl.textContent = `MMSI ${mmsiNum}`;
+
+        const aisBadgeEl = document.getElementById('panel-ais-source-badge');
+        if (aisBadgeEl && s.vessel) {
+            const dt = s.vessel.data_type || 'SIMULATED';
+            const val = s.vessel.validity_status || 'SIMULATED';
+            if (dt === 'LIVE_AIS' && val === 'LIVE') {
+                aisBadgeEl.textContent = 'Live AIS';
+                aisBadgeEl.className = 'inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[9px] font-extrabold border bg-emerald-950/90 text-emerald-300 border-emerald-700';
+            } else if (dt === 'DELAYED_AIS') {
+                aisBadgeEl.textContent = val === 'STALE' ? 'Expired AIS' : 'Delayed AIS';
+                aisBadgeEl.className = 'inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[9px] font-extrabold border bg-amber-950/90 text-amber-300 border-amber-700';
+            } else {
+                aisBadgeEl.textContent = 'Simulated Data';
+                aisBadgeEl.className = 'inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[9px] font-extrabold border bg-indigo-950/90 text-indigo-300 border-indigo-700';
+            }
+        }
 
         const isArrived = (s.current_status === 'DELIVERED');
         document.getElementById('panel-status-pill-text').textContent = isArrived ? 'ARRIVED' : 'IN TRANSIT';
@@ -1718,7 +1959,9 @@ document.addEventListener('DOMContentLoaded', function () {
         document.getElementById('panel-clean-remaining-nm').textContent = `${Math.round(s.eta.remaining_distance_nm).toLocaleString('id-ID')} NM`;
         document.getElementById('panel-clean-status-tag').textContent = `● ${s.operational_status || s.current_status}`;
         document.getElementById('panel-clean-delay-reason').textContent = s.eta.delay_reason;
-        document.getElementById('panel-clean-last-update').textContent = s.vessel ? s.vessel.last_position_at : 'Realtime';
+        document.getElementById('panel-clean-last-update').textContent = s.vessel ? (s.vessel.ais_timestamp || s.vessel.last_position_at) : 'Simulated';
+        const srcEl = document.getElementById('panel-clean-data-source');
+        if (srcEl) srcEl.textContent = s.vessel ? (s.vessel.data_source_label || 'Simulated Data') : 'Simulated Data';
         document.getElementById('panel-clean-info-text').textContent = s.eta.calculation_reason;
 
         // Hidden compatibility element updates
@@ -1979,7 +2222,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // 12. Tab Switching in Right Detail Panel
     window.switchTrackingTab = function(tabName) {
-        ['detail', 'cargo', 'passage', 'history', 'weather'].forEach(t => {
+        ['detail', 'cargo', 'passage', 'history', 'portcalls', 'weather'].forEach(t => {
             const btn = document.getElementById(`tab-btn-${t}`);
             const content = document.getElementById(`tab-content-${t}`);
             if (btn && content) {

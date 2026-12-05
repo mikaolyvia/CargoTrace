@@ -261,16 +261,43 @@ class EtaService
             $operationalStatus = 'AT_ORIGIN_PORT';
         }
 
-        // 6. AIS Stale Detection & Transparency
-        $lastAisAt = $vessel?->last_position_at;
+        // 6. AIS Freshness & Data Source Transparency (never claim expired AIS as live)
+        $lastAisAt = $vessel?->last_ais_timestamp ?? $vessel?->last_position_at;
+        $rawSource = strtoupper((string) ($vessel?->last_data_source ?? 'AIS_SIMULATOR'));
+        $isSimulatedSource = str_contains($rawSource, 'SIMULAT') || $vessel?->last_data_type === 'SIMULATED';
+
         $isAisStale = false;
-        $aisTimeAgo = 'Baru saja';
-        if ($lastAisAt) {
-            $hoursOld = Carbon::now()->diffInHours($lastAisAt);
+        $aisTimeAgo = $lastAisAt ? $lastAisAt->diffForHumans() : 'Belum ada data';
+        $aisMode = 'SIMULATED';
+        $validityStatus = 'SIMULATED';
+        $dataSourceLabel = 'Simulated Data (Automated Nautical Progression)';
+
+        if ($vessel && ! $isSimulatedSource && $lastAisAt) {
+            $ageMinutes = max(0, (int) $lastAisAt->copy()->utc()->diffInMinutes(Carbon::now('UTC')));
+            $liveThreshold = (int) config('services.open_waters_ais.live_threshold_minutes', 15);
+            $staleThreshold = (int) config('services.open_waters_ais.stale_after_minutes', 60);
+
+            if ($ageMinutes <= $liveThreshold) {
+                $aisMode = 'LIVE_AIS';
+                $validityStatus = 'LIVE';
+                $dataSourceLabel = "Live AIS ({$rawSource})";
+                $isAisStale = false;
+            } elseif ($ageMinutes <= $staleThreshold) {
+                $aisMode = 'DELAYED_AIS';
+                $validityStatus = 'DELAYED';
+                $dataSourceLabel = "Delayed AIS ({$rawSource} • {$ageMinutes}m lalu)";
+                $isAisStale = false;
+            } else {
+                $aisMode = 'DELAYED_AIS';
+                $validityStatus = 'STALE';
+                $dataSourceLabel = "Expired/Stale AIS ({$rawSource} • {$aisTimeAgo})";
+                $isAisStale = true;
+            }
+        } elseif ($lastAisAt) {
+            $hoursOld = Carbon::now('UTC')->diffInHours($lastAisAt->copy()->utc());
             if ($hoursOld >= 6) {
                 $isAisStale = true;
             }
-            $aisTimeAgo = $lastAisAt->diffForHumans();
         }
 
         return [
@@ -291,8 +318,9 @@ class EtaService
             'operational_status' => $operationalStatus,
             'is_stale_ais' => $isAisStale,
             'ais_time_ago' => $aisTimeAgo,
-            'ais_mode' => 'SIMULATED', // Transparently disclose simulation
-            'data_source_label' => 'SIMULATED AIS (Automated Maritime Progression)',
+            'ais_mode' => $aisMode,
+            'validity_status' => $validityStatus,
+            'data_source_label' => $dataSourceLabel,
             'weather_source_label' => 'Open-Meteo API / Connected',
             'port_database_label' => 'UN/LOCODE Global Port Database',
         ];

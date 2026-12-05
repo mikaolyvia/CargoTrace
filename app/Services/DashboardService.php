@@ -5,16 +5,23 @@ namespace App\Services;
 use App\Models\AuditLog;
 use App\Models\Carrier;
 use App\Models\Notification;
+use App\Models\PortCall;
 use App\Models\Shipment;
 use App\Models\ShipmentException;
 use App\Models\User;
+use App\Models\Vessel;
+use App\Models\VesselDataSource;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class DashboardService
 {
     public function __construct(
-        protected CurrencyService $currencyService
-    ) {}
+        protected CurrencyService $currencyService,
+        protected ?PortCallService $portCallService = null
+    ) {
+        $this->portCallService = $portCallService ?? app(PortCallService::class);
+    }
 
     /**
      * Retrieve aggregated operational metrics tailored by user role and filters.
@@ -119,10 +126,10 @@ class DashboardService
             ->paginate(10)
             ->withQueryString();
 
-        // 4. Active Maritime Vessels Fleet
+        // 4. Active Maritime Vessels Fleet (with live/delayed/simulated classification)
         if ($customerId) {
             // Customer only sees vessels carrying their own shipments
-            $activeVessels = \App\Models\Vessel::with('carrier:id,name,code')
+            $activeVessels = Vessel::with('carrier:id,name,code')
                 ->whereHas('shipments', function ($q) use ($customerId) {
                     $q->where('customer_id', $customerId);
                 })
@@ -130,10 +137,62 @@ class DashboardService
                 ->get();
         } else {
             // Admin and Operator have global visibility across all vessels
-            $activeVessels = \App\Models\Vessel::with('carrier:id,name,code')
+            $activeVessels = Vessel::with('carrier:id,name,code')
                 ->orderBy('name')
                 ->get();
         }
+
+        $nowUtc = Carbon::now('UTC');
+        $liveThreshold = (int) config('services.open_waters_ais.live_threshold_minutes', 15);
+        $staleThreshold = (int) config('services.open_waters_ais.stale_after_minutes', 60);
+
+        $activeVessels->each(function (Vessel $vessel) use ($nowUtc, $liveThreshold, $staleThreshold) {
+            $rawSource = strtoupper((string) ($vessel->last_data_source ?? 'AIS_SIMULATOR'));
+            $isSimulated = str_contains($rawSource, 'SIMULAT') || $vessel->last_data_type === 'SIMULATED';
+            $aisTs = $vessel->last_ais_timestamp ?? $vessel->last_position_at;
+
+            if (! $isSimulated && $aisTs) {
+                $ageMin = max(0, (int) $aisTs->copy()->utc()->diffInMinutes($nowUtc));
+                if ($ageMin <= $liveThreshold) {
+                    $vessel->computed_data_type = 'LIVE_AIS';
+                    $vessel->computed_validity_label = 'Live AIS';
+                } elseif ($ageMin <= $staleThreshold) {
+                    $vessel->computed_data_type = 'DELAYED_AIS';
+                    $vessel->computed_validity_label = "Delayed AIS ({$ageMin}m)";
+                } else {
+                    $vessel->computed_data_type = 'DELAYED_AIS';
+                    $vessel->computed_validity_label = 'Expired AIS';
+                }
+            } else {
+                $vessel->computed_data_type = 'SIMULATED';
+                $vessel->computed_validity_label = 'Simulated Data';
+            }
+        });
+
+        // 4b. Historical Port Calls (Arrivals & Departures) strictly scoped for Customer role
+        $portCallsQuery = PortCall::with(['vessel:id,name,imo_number,mmsi', 'port:id,code,unlocode,name,city,country']);
+        if ($customerId) {
+            $portCallsQuery->where(function ($q) use ($customerId) {
+                $q->whereHas('vessel.shipments', fn ($sq) => $sq->where('customer_id', $customerId))
+                  ->orWhereHas('port.originShipments', fn ($sq) => $sq->where('customer_id', $customerId))
+                  ->orWhereHas('port.destinationShipments', fn ($sq) => $sq->where('customer_id', $customerId));
+            });
+        }
+
+        $recentArrivals = (clone $portCallsQuery)
+            ->whereNotNull('arrival_time')
+            ->orderByDesc('arrival_time')
+            ->limit(6)
+            ->get();
+
+        $recentDepartures = (clone $portCallsQuery)
+            ->whereNotNull('departure_time')
+            ->orderByDesc('departure_time')
+            ->limit(6)
+            ->get();
+
+        $dataSources = VesselDataSource::orderBy('provider_key')->get();
+        $hasLiveAisFeed = $activeVessels->contains(fn ($v) => $v->computed_data_type === 'LIVE_AIS');
 
         // 5. Role-specific recent items
         $recentAuditLogs = [];
@@ -159,6 +218,7 @@ class DashboardService
                 'in_transit' => $inTransitCount,
                 'sailing_vessels' => $sailingVesselsCount,
                 'latest_ais_sync' => $latestAisSync,
+                'has_live_ais_feed' => $hasLiveAisFeed,
                 'delivered' => $deliveredCount,
                 'delayed' => $delayedCount,
                 'open_exceptions' => $openExceptionsCount,
@@ -178,6 +238,10 @@ class DashboardService
             'shipments' => $shipments,
             'recent_shipments' => $shipments,
             'active_vessels' => $activeVessels,
+            'recent_arrivals' => $recentArrivals,
+            'recent_departures' => $recentDepartures,
+            'data_sources' => $dataSources,
+            'ais_trail_limitations' => $this->portCallService?->getFreeTierLimitations(),
             'recent_audit_logs' => $recentAuditLogs,
             'recent_notifications' => $recentNotifications,
             'user' => [

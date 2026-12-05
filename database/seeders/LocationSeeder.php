@@ -18,6 +18,7 @@ class LocationSeeder extends Seeder
             // ================= ASIA & SOUTHEAST ASIA =================
             [
                 'code' => 'IDJKT',
+                'unlocode' => 'IDTPP',
                 'name' => 'Port of Tanjung Priok',
                 'type' => 'PORT',
                 'city' => 'Jakarta',
@@ -475,6 +476,7 @@ class LocationSeeder extends Seeder
             // ================= EUROPE =================
             [
                 'code' => 'NLRTM',
+                'unlocode' => 'NLRTM',
                 'name' => 'Port of Rotterdam',
                 'type' => 'PORT',
                 'city' => 'Rotterdam',

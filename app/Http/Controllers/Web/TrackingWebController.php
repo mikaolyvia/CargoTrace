@@ -4,13 +4,17 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\Location;
+use App\Models\PortCall;
 use App\Models\Shipment;
 use App\Models\TrackingEvent;
 use App\Models\Vessel;
+use App\Models\VesselDataSource;
 use App\Models\VesselPosition;
 use App\Services\CurrencyService;
 use App\Services\EtaService;
 use App\Services\MaritimeRoutingService;
+use App\Services\OpenWatersAisService;
+use App\Services\PortCallService;
 use App\Services\TrackingService;
 use App\Services\WeatherService;
 use Carbon\Carbon;
@@ -26,8 +30,13 @@ class TrackingWebController extends Controller
         protected WeatherService $weatherService,
         protected TrackingService $trackingService,
         protected EtaService $etaService,
-        protected MaritimeRoutingService $routingService
-    ) {}
+        protected MaritimeRoutingService $routingService,
+        protected ?OpenWatersAisService $openWatersAisService = null,
+        protected ?PortCallService $portCallService = null
+    ) {
+        $this->openWatersAisService = $openWatersAisService ?? app(OpenWatersAisService::class);
+        $this->portCallService = $portCallService ?? app(PortCallService::class);
+    }
 
     /**
      * Render the Live Maritime Tracking & Global AIS Map view.
@@ -44,17 +53,18 @@ class TrackingWebController extends Controller
         $country = $request->query('country');
         $portId = $request->query('port_id');
         $status = $request->query('status');
+        $dataSourceFilter = $request->query('data_source');
         $startDate = $request->query('start_date');
         $endDate = $request->query('end_date');
 
         // Base Query scoped by role
         $query = Shipment::with([
-            'carrier:id,name,code',
-            'customer:id,name,email',
-            'origin:id,name,city,country,currency_code,currency_symbol,latitude,longitude,code',
-            'destination:id,name,city,country,currency_code,currency_symbol,latitude,longitude,code',
+            'carrier:id,name,code,contact_phone',
+            'customer:id,name,email,phone',
+            'origin:id,name,city,country,currency_code,currency_symbol,latitude,longitude,code,unlocode',
+            'destination:id,name,city,country,currency_code,currency_symbol,latitude,longitude,code,unlocode',
             'currentLocation:id,name,city,country,latitude,longitude',
-            'vessel:id,name,imo_number,mmsi,status,flag_country,last_latitude,last_longitude,last_speed_knots,last_heading_degrees,last_position_at',
+            'vessel:id,name,imo_number,mmsi,status,flag_country,last_latitude,last_longitude,last_speed_knots,last_heading_degrees,last_course_degrees,last_position_at,last_data_source,last_data_type,last_validity_status,last_ais_timestamp,last_received_at',
             'trackingEvents' => fn ($q) => $q->orderBy('event_time', 'asc'),
             'items',
             'exceptions',
@@ -122,6 +132,11 @@ class TrackingWebController extends Controller
             } else {
                 $query->where('current_status', $status);
             }
+        }
+
+        // Filter: Data Source (LIVE_AIS, DELAYED_AIS, SIMULATED)
+        if ($dataSourceFilter) {
+            $query->whereHas('vessel', fn ($vq) => $vq->where('last_data_type', $dataSourceFilter));
         }
 
         // Filter: Date Range
@@ -224,7 +239,7 @@ class TrackingWebController extends Controller
         // Global Port Dataset with comprehensive Indonesian and World Ports
         $globalPorts = Location::where('type', 'PORT')
             ->orderBy('name')
-            ->get(['id', 'code', 'name', 'city', 'country', 'latitude', 'longitude', 'currency_code', 'currency_symbol']);
+            ->get(['id', 'code', 'unlocode', 'name', 'city', 'country', 'latitude', 'longitude', 'currency_code', 'currency_symbol']);
 
         // Prepare synchronized map data for ALL active monitored shipments
         $activeShipmentsMapData = $shipments->map(function ($s) {
@@ -278,6 +293,13 @@ class TrackingWebController extends Controller
                     'lng' => (float) ($vessel->last_longitude ?? $s->origin?->longitude ?? 0),
                     'speed_knots' => (float) ($vessel->last_speed_knots ?? 18.5),
                     'heading_degrees' => (float) ($vessel->last_heading_degrees ?? 280.0),
+                    'course_degrees' => $vessel->last_course_degrees !== null ? (float) $vessel->last_course_degrees : null,
+                    'data_source' => $vessel->last_data_source ?? 'AIS_SIMULATOR',
+                    'data_type' => $etaInfo['ais_mode'],
+                    'validity_status' => $etaInfo['validity_status'],
+                    'data_source_label' => $etaInfo['data_source_label'],
+                    'ais_timestamp' => $vessel->last_ais_timestamp ? $vessel->last_ais_timestamp->copy()->utc()->format('d M Y, H:i') . ' UTC' : ($vessel->last_position_at ? $vessel->last_position_at->copy()->utc()->format('d M Y, H:i') . ' UTC' : 'Simulated'),
+                    'received_at' => $vessel->last_received_at ? $vessel->last_received_at->copy()->utc()->format('d M Y, H:i') . ' UTC' : null,
                     'last_position_at' => $vessel->last_position_at ? $vessel->last_position_at->format('d M Y, H:i') : 'Simulated Real-time',
                     'is_stale' => $etaInfo['is_stale_ais'],
                     'time_ago' => $etaInfo['ais_time_ago'],
@@ -325,10 +347,40 @@ class TrackingWebController extends Controller
         });
 
         // Master Data for Select Filters
-        $vesselsList = Vessel::orderBy('name')->get(['id', 'name', 'imo_number', 'status']);
-        $portsList = Location::where('type', 'PORT')->orderBy('name')->get(['id', 'code', 'name', 'city', 'country']);
+        $vesselsList = Vessel::orderBy('name')->get(['id', 'name', 'imo_number', 'mmsi', 'status']);
+        $portsList = Location::where('type', 'PORT')->orderBy('name')->get(['id', 'code', 'unlocode', 'name', 'city', 'country']);
         $countriesList = Location::distinct()->pluck('country')->filter()->values();
         $statusesList = ['CREATED', 'BOOKED', 'PICKED_UP', 'IN_TRANSIT', 'DELIVERED', 'DELAYED'];
+
+        // Port Calls (Arrivals, Departures, & Vessel History) scoped strictly for Customer role
+        $portCallsQuery = PortCall::with(['vessel:id,name,imo_number,mmsi', 'port:id,code,unlocode,name,city,country']);
+        if ($isCustomer) {
+            $portCallsQuery->where(function ($q) use ($user) {
+                $q->whereHas('vessel.shipments', fn ($sq) => $sq->where('customer_id', $user->id))
+                  ->orWhereHas('port.originShipments', fn ($sq) => $sq->where('customer_id', $user->id))
+                  ->orWhereHas('port.destinationShipments', fn ($sq) => $sq->where('customer_id', $user->id));
+            });
+        }
+        if ($portId) {
+            $portCallsQuery->where('port_id', $portId);
+        }
+        if ($vesselId) {
+            $portCallsQuery->where('vessel_id', $vesselId);
+        }
+
+        $portArrivals = (clone $portCallsQuery)->whereNotNull('arrival_time')->orderByDesc('arrival_time')->limit(10)->get();
+        $portDepartures = (clone $portCallsQuery)->whereNotNull('departure_time')->orderByDesc('departure_time')->limit(10)->get();
+        $selectedVesselPortCalls = ($selectedShipment && $selectedShipment->vessel_id)
+            ? PortCall::with('port:id,code,unlocode,name,city,country')
+                ->where('vessel_id', $selectedShipment->vessel_id)
+                ->orderByDesc('arrival_time')
+                ->orderByDesc('departure_time')
+                ->limit(10)
+                ->get()
+            : collect();
+
+        $dataSources = VesselDataSource::orderBy('provider_key')->get();
+        $hasLiveAis = $activeShipmentsMapData->contains(fn ($item) => ($item['vessel']['data_type'] ?? '') === 'LIVE_AIS');
 
         return view('tracking.map', [
             'shipments' => $shipments,
@@ -346,12 +398,19 @@ class TrackingWebController extends Controller
             'portsList' => $portsList,
             'countriesList' => $countriesList,
             'statusesList' => $statusesList,
+            'portArrivals' => $portArrivals,
+            'portDepartures' => $portDepartures,
+            'selectedVesselPortCalls' => $selectedVesselPortCalls,
+            'dataSources' => $dataSources,
+            'aisTrailLimitations' => $this->portCallService->getFreeTierLimitations(),
+            'hasLiveAis' => $hasLiveAis,
             'filters' => [
                 'search' => $search,
                 'vessel_id' => $vesselId,
                 'country' => $country,
                 'port_id' => $portId,
                 'status' => $status,
+                'data_source' => $dataSourceFilter,
                 'start_date' => $startDate,
                 'end_date' => $endDate,
             ],
@@ -480,26 +539,42 @@ class TrackingWebController extends Controller
 
         $isArrived = ($newProgress >= 100.0);
 
-        // Update vessel position and navigation status
+        $nowUtc = Carbon::now('UTC');
+
+        // Update vessel position and navigation status (explicitly marked as SIMULATED)
         $vessel->update([
             'last_latitude' => $pos['lat'],
             'last_longitude' => $pos['lng'],
             'last_speed_knots' => $isArrived ? 0.0 : $pos['speed'],
             'last_heading_degrees' => $pos['heading'],
-            'last_position_at' => now(),
+            'last_course_degrees' => $pos['heading'],
+            'last_position_at' => $nowUtc,
+            'last_data_source' => 'AIS_SIMULATOR',
+            'last_data_type' => VesselPosition::TYPE_SIMULATED,
+            'last_validity_status' => VesselPosition::VALIDITY_SIMULATED,
+            'last_ais_timestamp' => $nowUtc,
+            'last_received_at' => $nowUtc,
             'status' => $isArrived ? 'MOORED' : 'UNDERWAY',
         ]);
 
-        // Record historical telemetry
+        // Record historical simulated telemetry
         VesselPosition::create([
             'vessel_id' => $vessel->id,
+            'mmsi' => $vessel->mmsi,
             'latitude' => $pos['lat'],
             'longitude' => $pos['lng'],
             'speed_knots' => $isArrived ? 0.0 : $pos['speed'],
             'heading_degrees' => $pos['heading'],
+            'course_degrees' => $pos['heading'],
+            'status' => $isArrived ? 'MOORED' : 'UNDERWAY',
             'nav_status' => $isArrived ? 'MOORED' : 'UNDERWAY_USING_ENGINE',
             'source' => 'AIS_SIMULATOR',
-            'recorded_at' => now(),
+            'source_provider' => 'AIS_SIMULATOR',
+            'data_type' => VesselPosition::TYPE_SIMULATED,
+            'validity_status' => VesselPosition::VALIDITY_SIMULATED,
+            'recorded_at' => $nowUtc,
+            'ais_timestamp' => $nowUtc,
+            'received_at' => $nowUtc,
         ]);
 
         // If arrived, transition shipment to DELIVERED
@@ -545,5 +620,35 @@ class TrackingWebController extends Controller
             : "Telemetri satelit AIS berhasil disimulasikan untuk kapal {$vessel->name}. Posisi maritim baru: [{$pos['lat']}, {$pos['lng']}], Kecepatan: {$speed} knots, Progres: {$newProgress}%.";
 
         return back()->with('success', $msg);
+    }
+
+    /**
+     * Trigger real-time Open Waters AIS synchronization from Tracking UI (Operator/Admin only).
+     */
+    public function syncRealAis(Request $request)
+    {
+        $summary = $this->openWatersAisService->syncFleetPositions($request->user(), true);
+
+        if ($summary['status'] === 'ERROR') {
+            return back()->with('error', $summary['message']);
+        }
+
+        return back()->with('success', $summary['message']);
+    }
+
+    /**
+     * Trigger AIS Trail port calls synchronization for priority ports (Operator/Admin only).
+     */
+    public function syncPortCalls(Request $request)
+    {
+        $results = $this->portCallService->syncPriorityPorts(true);
+        $storedTotal = collect($results)->sum('stored');
+        $errors = collect($results)->pluck('error')->filter()->values();
+
+        if ($storedTotal === 0 && $errors->isNotEmpty()) {
+            return back()->with('error', 'Port Calls Sync: ' . $errors->first());
+        }
+
+        return back()->with('success', "Sinkronisasi AIS Trail Port Calls selesai: {$storedTotal} catatan kedatangan/keberangkatan baru disimpan.");
     }
 }

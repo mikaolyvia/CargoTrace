@@ -26,7 +26,13 @@ class Vessel extends Model
         'last_longitude',
         'last_speed_knots',
         'last_heading_degrees',
+        'last_course_degrees',
         'last_position_at',
+        'last_data_source',
+        'last_data_type',
+        'last_validity_status',
+        'last_ais_timestamp',
+        'last_received_at',
     ];
 
     protected $casts = [
@@ -35,7 +41,10 @@ class Vessel extends Model
         'last_longitude' => 'float',
         'last_speed_knots' => 'float',
         'last_heading_degrees' => 'float',
+        'last_course_degrees' => 'float',
         'last_position_at' => 'datetime',
+        'last_ais_timestamp' => 'datetime',
+        'last_received_at' => 'datetime',
     ];
 
     public function carrier(): BelongsTo
@@ -46,6 +55,11 @@ class Vessel extends Model
     public function positions(): HasMany
     {
         return $this->hasMany(VesselPosition::class);
+    }
+
+    public function portCalls(): HasMany
+    {
+        return $this->hasMany(PortCall::class);
     }
 
     public function shipments(): HasMany

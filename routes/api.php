@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\ExceptionController;
 use App\Http\Controllers\Api\LocationController;
 use App\Http\Controllers\Api\NotificationController;
+use App\Http\Controllers\Api\PortCallController;
 use App\Http\Controllers\Api\ShipmentController;
 use App\Http\Controllers\Api\TrackingController;
 use App\Http\Controllers\Api\UserController;
@@ -53,10 +54,21 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/vessels/{vessel}', [VesselController::class, 'show'])->name('api.vessels.show');
     Route::get('/vessels/{vessel}/positions', [VesselController::class, 'positions'])->name('api.vessels.positions');
 
-    // External Integration (Python AIS Data Collector & IoT telemetry)
+    // External Integration (Open Waters AIS, AIS Trail Port Calls, & Python AIS Collector)
     Route::post('/integrations/vessel-positions', [VesselIntegrationController::class, 'updatePosition'])
         ->middleware('role:ADMIN,OPERATOR')
         ->name('api.integrations.vessel_positions');
+    Route::post('/integrations/ais/sync', [VesselIntegrationController::class, 'syncOpenWatersAis'])
+        ->middleware('role:ADMIN,OPERATOR')
+        ->name('api.integrations.ais.sync');
+    Route::post('/integrations/port-calls/sync', [VesselIntegrationController::class, 'syncPortCalls'])
+        ->middleware('role:ADMIN,OPERATOR')
+        ->name('api.integrations.port_calls.sync');
+    Route::get('/integrations/data-sources', [VesselIntegrationController::class, 'dataSources'])
+        ->name('api.integrations.data_sources');
+
+    // Port Calls (Scoped strictly for Customer role)
+    Route::get('/port-calls', [PortCallController::class, 'index'])->name('api.port_calls.index');
 
     // Shipments
     Route::get('/shipments', [ShipmentController::class, 'index'])->name('api.shipments.index');

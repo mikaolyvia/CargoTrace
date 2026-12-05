@@ -36,10 +36,14 @@ class AppServiceProvider extends ServiceProvider
             URL::forceScheme('https');
         }
 
-        // Auto-configure SQLite database when running on Vercel without external DB
+        // Auto-configure SQLite database only when running on Vercel with sqlite and no external DB
         if (env('VERCEL') || !empty($_SERVER['VERCEL'])) {
+            $dbConnection = config('database.default');
             $dbHost = env('DB_HOST');
-            if (!$dbHost || $dbHost === '127.0.0.1' || $dbHost === 'localhost') {
+            $dbUrl = env('DB_URL');
+            $hasExternalDb = !empty($dbUrl) || (!empty($dbHost) && $dbHost !== '127.0.0.1' && $dbHost !== 'localhost');
+
+            if (!$hasExternalDb && $dbConnection === 'sqlite') {
                 $dbPath = '/tmp/database.sqlite';
                 config([
                     'database.default' => 'sqlite',

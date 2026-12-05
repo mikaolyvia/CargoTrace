@@ -4,7 +4,7 @@
   "functions": {
     "api/index.php": {
       "runtime": "vercel-php@0.7.4",
-      "includeFiles": "database/**"
+      "includeFiles": "{certs,database}/**"
     }
   },
   "routes": [
@@ -29,7 +29,6 @@
   "env": {
     "APP_ENV": "production",
     "APP_DEBUG": "false",
-    "APP_KEY": "base64:NAaqBEOo4GD/zWpgYe3ON+GTac4IF6PVqWw/IirouV8=",
     "APP_URL": "https://cargo-trace-orpin.vercel.app",
     "VERCEL": "true",
     "APP_CONFIG_CACHE": "/tmp/config.php",
@@ -38,11 +37,12 @@
     "APP_ROUTES_CACHE": "/tmp/routes.php",
     "APP_SERVICES_CACHE": "/tmp/services.php",
     "VIEW_COMPILED_PATH": "/tmp/views",
-    "CACHE_STORE": "array",
-    "CACHE_DRIVER": "array",
+    "CACHE_STORE": "database",
+    "CACHE_DRIVER": "database",
     "SESSION_DRIVER": "cookie",
     "LOG_CHANNEL": "stderr",
-    "DB_CONNECTION": "sqlite",
-    "DB_DATABASE": "/tmp/database.sqlite"
+    "DB_CONNECTION": "mysql",
+    "DB_PORT": "4000",
+    "DB_DATABASE": "cargotrace_db"
   }
 }

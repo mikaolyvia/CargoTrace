@@ -42,6 +42,12 @@ Route::delete('/shipments/{shipment}', [ShipmentWebController::class, 'destroy']
 Route::get('/tracking-map', [TrackingWebController::class, 'index'])->name('tracking.map');
 Route::get('/tracking-map/export', [TrackingWebController::class, 'export'])->name('tracking.export');
 Route::post('/tracking-map/simulate-ais', [TrackingWebController::class, 'simulateAis'])->name('tracking.simulate_ais');
+Route::post('/tracking-map/sync-ais', [TrackingWebController::class, 'syncRealAis'])
+    ->middleware(['auth', 'role:ADMIN,OPERATOR'])
+    ->name('tracking.sync_ais');
+Route::post('/tracking-map/sync-port-calls', [TrackingWebController::class, 'syncPortCalls'])
+    ->middleware(['auth', 'role:ADMIN,OPERATOR'])
+    ->name('tracking.sync_port_calls');
 
 Route::get('/tracking', [TrackingWebController::class, 'index'])->name('tracking.index');
 Route::get('/track', [TrackingWebController::class, 'index'])->name('tracking.track');

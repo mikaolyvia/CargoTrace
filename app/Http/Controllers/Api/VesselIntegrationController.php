@@ -3,34 +3,40 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Location;
 use App\Models\Vessel;
-use App\Models\VesselPosition;
-use App\Services\TrackingService;
-use Carbon\Carbon;
+use App\Models\VesselDataSource;
+use App\Services\OpenWatersAisService;
+use App\Services\PortCallService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
 class VesselIntegrationController extends Controller
 {
     public function __construct(
-        protected TrackingService $trackingService
+        protected OpenWatersAisService $openWatersAisService,
+        protected PortCallService $portCallService
     ) {}
 
     /**
-     * Ingest automated AIS vessel position updates (from Python Data Collector).
+     * Ingest AIS vessel position updates (from Python AIS Collector or Open Waters AIS).
      */
     public function updatePosition(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
-            'imo_number' => 'required|string',
+            'imo_number' => 'nullable|string|max:20|required_without:mmsi',
+            'mmsi' => ['nullable', 'string', 'regex:/^[2-7]\d{8}$/', 'required_without:imo_number'],
             'latitude' => 'required|numeric|between:-90,90',
             'longitude' => 'required|numeric|between:-180,180',
-            'speed_knots' => 'nullable|numeric|min:0',
+            'speed_knots' => 'nullable|numeric|min:0|max:60',
             'heading_degrees' => 'nullable|numeric|between:0,360',
+            'course_degrees' => 'nullable|numeric|between:0,360',
             'status' => 'nullable|string|max:50',
-            'source' => 'nullable|string|max:50',
+            'nav_status' => 'nullable|string|max:60',
+            'source' => 'nullable|string|max:60',
+            'source_provider' => 'nullable|string|max:60',
+            'ais_timestamp' => 'nullable|date',
             'recorded_at' => 'nullable|date',
         ]);
 
@@ -42,97 +48,139 @@ class VesselIntegrationController extends Controller
             ], 422);
         }
 
-        $imo = $request->input('imo_number');
-        $vessel = Vessel::where('imo_number', $imo)->first();
+        $result = $this->openWatersAisService->ingestPositionPayload(
+            $validator->validated(),
+            $request->user(),
+            true
+        );
 
-        if (! $vessel) {
+        if ($result['status'] === 'not_found') {
             return response()->json([
                 'success' => false,
-                'message' => "Kapal dengan nomor IMO [{$imo}] tidak ditemukan dalam sistem.",
+                'message' => $result['message'],
             ], 404);
         }
 
-        $lat = round((float) $request->input('latitude'), 7);
-        $lng = round((float) $request->input('longitude'), 7);
-        $speed = $request->has('speed_knots') ? (float) $request->input('speed_knots') : null;
-        $heading = $request->has('heading_degrees') ? (float) $request->input('heading_degrees') : null;
-        $status = $request->input('status', 'UNDERWAY');
-        $source = $request->input('source', 'AIS_PYTHON_COLLECTOR');
-        $recordedAt = $request->filled('recorded_at') ? Carbon::parse($request->input('recorded_at')) : now();
-
-        // Anti-duplicate position check: skip if exact coordinates match last position within 5 minutes
-        if ($vessel->last_latitude !== null && $vessel->last_longitude !== null) {
-            $isSameLocation = abs($vessel->last_latitude - $lat) < 0.0001 && abs($vessel->last_longitude - $lng) < 0.0001;
-            $isRecent = $vessel->last_position_at && $recordedAt->diffInMinutes($vessel->last_position_at) < 5;
-
-            if ($isSameLocation && $isRecent) {
-                return response()->json([
-                    'success' => true,
-                    'message' => 'Posisi kapal sama dengan data sebelumnya dalam interval singkat. Duplikasi diabaikan.',
-                    'data' => [
-                        'vessel_id' => $vessel->id,
-                        'imo_number' => $vessel->imo_number,
-                        'is_duplicate' => true,
-                    ],
-                ], 200);
-            }
+        if ($result['status'] === 'invalid') {
+            return response()->json([
+                'success' => false,
+                'message' => $result['message'],
+            ], 422);
         }
 
-        return DB::transaction(function () use ($vessel, $lat, $lng, $speed, $heading, $status, $source, $recordedAt, $request) {
-            // 1. Create Position Record
-            $position = VesselPosition::create([
-                'vessel_id' => $vessel->id,
-                'latitude' => $lat,
-                'longitude' => $lng,
-                'speed_knots' => $speed,
-                'heading_degrees' => $heading,
-                'status' => $status,
-                'source' => $source,
-                'recorded_at' => $recordedAt,
-            ]);
-
-            // 2. Update Vessel Last Coordinates
-            $vessel->update([
-                'last_latitude' => $lat,
-                'last_longitude' => $lng,
-                'last_speed_knots' => $speed,
-                'last_heading_degrees' => $heading,
-                'status' => $status,
-                'last_position_at' => $recordedAt,
-            ]);
-
-            // 3. Propagate to active IN_TRANSIT shipments assigned to this vessel
-            $activeShipments = $vessel->shipments()
-                ->where('current_status', 'IN_TRANSIT')
-                ->get();
-
-            $propagatedCount = 0;
-            foreach ($activeShipments as $shipment) {
-                $this->trackingService->recordIntermediateEvent($shipment, 'IN_TRANSIT', [
-                    'event_time' => $recordedAt,
-                    'latitude' => $lat,
-                    'longitude' => $lng,
-                    'description' => "AIS Auto-Update: Vessel {$vessel->name} underway at speed {$speed} kts, heading {$heading}°.",
-                ], $request->user());
-                $propagatedCount++;
-            }
-
+        if ($result['status'] === 'duplicate') {
             return response()->json([
                 'success' => true,
-                'message' => 'Posisi kapal berhasil diperbarui secara otomatis.',
+                'message' => $result['message'],
                 'data' => [
-                    'position_id' => $position->id,
-                    'vessel_id' => $vessel->id,
-                    'vessel_name' => $vessel->name,
-                    'imo_number' => $vessel->imo_number,
-                    'latitude' => $lat,
-                    'longitude' => $lng,
-                    'speed_knots' => $speed,
-                    'heading_degrees' => $heading,
-                    'recorded_at' => $recordedAt->toIso8601String(),
-                    'propagated_shipments' => $propagatedCount,
+                    'vessel_id' => $result['vessel']?->id,
+                    'imo_number' => $result['vessel']?->imo_number,
+                    'mmsi' => $result['vessel']?->mmsi,
+                    'is_duplicate' => true,
                 ],
-            ], 201);
-        });
+            ], 200);
+        }
+
+        $position = $result['position'];
+        $vessel = $result['vessel'];
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Posisi kapal berhasil diperbarui secara otomatis.',
+            'data' => [
+                'position_id' => $position->id,
+                'vessel_id' => $vessel->id,
+                'vessel_name' => $vessel->name,
+                'imo_number' => $vessel->imo_number,
+                'mmsi' => $vessel->mmsi,
+                'latitude' => $position->latitude,
+                'longitude' => $position->longitude,
+                'speed_knots' => $position->speed_knots,
+                'heading_degrees' => $position->heading_degrees,
+                'course_degrees' => $position->course_degrees,
+                'source_provider' => $position->source_provider,
+                'data_type' => $position->data_type,
+                'validity_status' => $position->validity_status,
+                'ais_timestamp' => $position->ais_timestamp?->toIso8601String(),
+                'received_at' => $position->received_at?->toIso8601String(),
+                'recorded_at' => $position->recorded_at?->toIso8601String(),
+                'propagated_shipments' => $result['propagated_shipments'],
+            ],
+        ], 201);
+    }
+
+    /**
+     * Trigger on-demand Open Waters AIS synchronization (Admin/Operator only).
+     */
+    public function syncOpenWatersAis(Request $request): JsonResponse
+    {
+        $summary = $this->openWatersAisService->syncFleetPositions(
+            $request->user(),
+            $request->boolean('fresh', false)
+        );
+
+        $statusCode = $summary['status'] === 'ERROR' ? 502 : 200;
+
+        return response()->json([
+            'success' => $summary['status'] !== 'ERROR',
+            'message' => $summary['message'],
+            'data' => $summary,
+        ], $statusCode);
+    }
+
+    /**
+     * Trigger on-demand AIS Trail port calls synchronization (Admin/Operator only).
+     */
+    public function syncPortCalls(Request $request): JsonResponse
+    {
+        $portId = $request->input('port_id');
+        $vesselId = $request->input('vessel_id');
+        $bypassCache = $request->boolean('fresh', false);
+
+        if ($portId) {
+            $port = Location::where('type', 'PORT')->findOrFail($portId);
+            $result = $this->portCallService->syncPortCallsForLocation($port, null, null, 'any', $bypassCache);
+
+            return response()->json([
+                'success' => $result['success'],
+                'message' => $result['error'] ?? "Sinkronisasi port calls {$port->name} selesai ({$result['stored']} baru).",
+                'data' => $result,
+            ], $result['success'] ? 200 : 502);
+        }
+
+        if ($vesselId) {
+            $vessel = Vessel::findOrFail($vesselId);
+            $result = $this->portCallService->syncPortCallsForVessel($vessel, $bypassCache);
+
+            return response()->json([
+                'success' => $result['success'],
+                'message' => $result['error'] ?? "Sinkronisasi port calls {$vessel->name} selesai ({$result['stored']} baru).",
+                'data' => $result,
+            ], $result['success'] ? 200 : 502);
+        }
+
+        $results = $this->portCallService->syncPriorityPorts($bypassCache);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Sinkronisasi pelabuhan prioritas (Tanjung Priok & Rotterdam) selesai dijalankan.',
+            'data' => $results,
+        ], 200);
+    }
+
+    /**
+     * Return registered data source health & rate/credit limits without exposing any secrets.
+     */
+    public function dataSources(): JsonResponse
+    {
+        $sources = VesselDataSource::orderBy('provider_key')->get();
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'sources' => $sources,
+                'ais_trail_limitations' => $this->portCallService->getFreeTierLimitations(),
+            ],
+        ], 200);
     }
 }

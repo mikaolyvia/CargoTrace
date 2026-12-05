@@ -20,6 +20,8 @@ class Location extends Model
      */
     protected $fillable = [
         'code',
+        'unlocode',
+        'ais_trail_port_id',
         'name',
         'type',
         'city',
@@ -83,5 +85,13 @@ class Location extends Model
     public function trackingEvents(): HasMany
     {
         return $this->hasMany(TrackingEvent::class, 'location_id');
+    }
+
+    /**
+     * Historical and synced port calls recorded at this port.
+     */
+    public function portCalls(): HasMany
+    {
+        return $this->hasMany(PortCall::class, 'port_id');
     }
 }

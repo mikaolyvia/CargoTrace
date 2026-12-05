@@ -7,15 +7,11 @@ $_SERVER['VERCEL'] = 'true';
 $_SERVER['HTTPS'] = 'on';
 $_SERVER['SERVER_PORT'] = '443';
 
-// 2. Safe Fallback for APP_KEY (Prevents 500 Server Error if user omitted APP_KEY in Vercel dashboard)
-if (empty(getenv('APP_KEY')) && empty($_ENV['APP_KEY'])) {
-    $fallbackKey = 'base64:NAaqBEOo4GD/zWpgYe3ON+GTac4IF6PVqWw/IirouV8=';
-    putenv("APP_KEY={$fallbackKey}");
-    $_ENV['APP_KEY'] = $fallbackKey;
-    $_SERVER['APP_KEY'] = $fallbackKey;
-}
+// Normalize SCRIPT_NAME and PHP_SELF so Symfony Request::prepareBaseUrl() does not strip /api/*
+$_SERVER['SCRIPT_NAME'] = '/index.php';
+$_SERVER['PHP_SELF'] = '/index.php';
 
-// 3. Prepare /tmp directories for serverless Laravel (writable storage)
+// 2. Prepare /tmp directories for serverless Laravel (writable storage)
 $storageDirs = [
     '/tmp/storage',
     '/tmp/storage/framework',
@@ -34,16 +30,17 @@ foreach ($storageDirs as $dir) {
     }
 }
 
-// 4. Automatic SQLite database replication in /tmp
+// 3. Configure TiDB/MySQL TLS CA certificate or fallback SQLite only if no external DB is configured
+$dbConnection = getenv('DB_CONNECTION') ?: ($_ENV['DB_CONNECTION'] ?? '');
 $dbHost = getenv('DB_HOST') ?: ($_ENV['DB_HOST'] ?? '');
-if (empty($dbHost) || $dbHost === '127.0.0.1' || $dbHost === 'localhost') {
+$dbUrl = getenv('DB_URL') ?: ($_ENV['DB_URL'] ?? '');
+$hasExternalDb = $dbUrl !== '' || ($dbHost !== '' && $dbHost !== '127.0.0.1' && $dbHost !== 'localhost');
+
+if (!$hasExternalDb && ($dbConnection === '' || $dbConnection === 'sqlite')) {
     putenv('DB_CONNECTION=sqlite');
     $_ENV['DB_CONNECTION'] = 'sqlite';
     $_SERVER['DB_CONNECTION'] = 'sqlite';
-}
 
-$dbConnection = getenv('DB_CONNECTION') ?: ($_ENV['DB_CONNECTION'] ?? 'sqlite');
-if ($dbConnection === 'sqlite') {
     $targetDb = '/tmp/database.sqlite';
     $candidatePaths = [
         __DIR__ . '/../database/database.sqlite',
@@ -67,9 +64,25 @@ if ($dbConnection === 'sqlite') {
     putenv("DB_DATABASE={$targetDb}");
     $_ENV['DB_DATABASE'] = $targetDb;
     $_SERVER['DB_DATABASE'] = $targetDb;
+} elseif (($dbConnection === '' || $dbConnection === 'mysql') && empty(getenv('MYSQL_ATTR_SSL_CA')) && empty($_ENV['MYSQL_ATTR_SSL_CA'])) {
+    $caCandidates = [
+        __DIR__ . '/../certs/isrgrootx1.pem',
+        dirname(__DIR__) . '/certs/isrgrootx1.pem',
+        (getenv('LAMBDA_TASK_ROOT') ?: '/var/task') . '/certs/isrgrootx1.pem',
+        '/etc/ssl/certs/ca-certificates.crt',
+    ];
+    foreach ($caCandidates as $caPath) {
+        if (is_file($caPath)) {
+            $resolvedCa = realpath($caPath) ?: $caPath;
+            putenv("MYSQL_ATTR_SSL_CA={$resolvedCa}");
+            $_ENV['MYSQL_ATTR_SSL_CA'] = $resolvedCa;
+            $_SERVER['MYSQL_ATTR_SSL_CA'] = $resolvedCa;
+            break;
+        }
+    }
 }
 
-// 5. Forward request to Laravel public entry point with friendly error catching
+// 4. Forward request to Laravel public entry point with friendly error catching
 try {
     require __DIR__ . '/../public/index.php';
 } catch (\Throwable $e) {

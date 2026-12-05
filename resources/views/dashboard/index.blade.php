@@ -266,36 +266,40 @@
     </div>
 </div>
 
-<!-- Maritime Fleet Live AIS Cards -->
+<!-- Maritime Fleet AIS & Port Calls Telemetry -->
 <div id="vessels-section" class="bg-gradient-to-r from-slate-900 to-slate-800 rounded-3xl p-6 text-white shadow-lg border border-slate-700/60">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
         <div>
             <div class="flex flex-wrap items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping"></span>
+                <span class="w-2.5 h-2.5 rounded-full {{ !empty($metrics['summary']['has_live_ais_feed']) ? 'bg-emerald-400 animate-ping' : 'bg-cyan-400 animate-ping' }}"></span>
                 <h2 class="text-lg font-black tracking-tight text-white">
                     @if($user && $user->isCustomer())
-                        Armada Kapal Pengangkut Kargo Anda (Live AIS)
+                        Armada Kapal Pengangkut Kargo Anda (AIS Telemetry)
                     @else
-                        Fleet Telemetry (Global Simulated AIS)
+                        Fleet Telemetry (Open Waters AIS &amp; Fallback Simulation)
                     @endif
                 </h2>
             </div>
             <p class="text-xs text-slate-400 mt-0.5">
                 @if($user && $user->isCustomer())
-                    Memantau posisi koordinat AIS kapal kontainer yang sedang membawa muatan kargo milik <span class="text-cyan-300 font-semibold">{{ $user->name }}</span>.
+                    Memantau posisi koordinat AIS kapal kontainer yang membawa muatan kargo milik <span class="text-cyan-300 font-semibold">{{ $user->name }}</span> beserta label sumber &amp; kebaruan data.
                 @else
-                    Pembaruan koordinat seluruh armada kapal kargo global disimulasikan melalui scheduler berkala atau integrasi REST API (<code class="text-cyan-300">/api/integrations/vessel-positions</code>).
+                    Integrasi Open Waters AIS (<code class="text-cyan-300">ais.openwaters.io</code>), AIS Trail Port Calls, dan endpoint ingest (<code class="text-cyan-300">/api/integrations/vessel-positions</code>).
                 @endif
             </p>
         </div>
-        <div>
-            @if(!empty($metrics['summary']['latest_ais_sync']))
+        <div class="flex flex-wrap items-center gap-2">
+            @if(!empty($metrics['summary']['has_live_ais_feed']))
+                <span class="px-2.5 py-1 rounded-full bg-emerald-950/80 border border-emerald-700 text-[11px] font-mono font-bold text-emerald-300 flex items-center gap-1.5">
+                    <span>🛰️</span> Live AIS Aktif • Sinkron {{ \Carbon\Carbon::parse($metrics['summary']['latest_ais_sync'])->diffForHumans() }}
+                </span>
+            @elseif(!empty($metrics['summary']['latest_ais_sync']))
                 <span class="px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-[11px] font-mono font-bold text-cyan-400 flex items-center gap-1.5">
-                    <span>📡</span> Simulasi AIS Feed: Terhubung • Sinkron {{ \Carbon\Carbon::parse($metrics['summary']['latest_ais_sync'])->diffForHumans() }}
+                    <span>📡</span> AIS Feed: {{ \Carbon\Carbon::parse($metrics['summary']['latest_ais_sync'])->diffForHumans() }} (Delayed/Simulated)
                 </span>
             @else
                 <span class="px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-[11px] font-mono font-bold text-slate-400 flex items-center gap-1.5">
-                    <span>📡</span> Simulasi AIS Feed: Siap Terima Data
+                    <span>📡</span> AIS Feed: Siap Terima Data
                 </span>
             @endif
         </div>
@@ -304,20 +308,34 @@
     <!-- Active Vessel Grid -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         @forelse($metrics['active_vessels'] as $vessel)
+            @php
+                $vDataType = $vessel->computed_data_type ?? 'SIMULATED';
+                $vLabel = $vessel->computed_validity_label ?? 'Simulated Data';
+                $vBadgeClass = $vDataType === 'LIVE_AIS'
+                    ? 'bg-emerald-950/90 text-emerald-300 border-emerald-700'
+                    : ($vDataType === 'DELAYED_AIS'
+                        ? 'bg-amber-950/90 text-amber-300 border-amber-700'
+                        : 'bg-indigo-950/90 text-indigo-300 border-indigo-700');
+            @endphp
             <div class="p-4 rounded-2xl bg-slate-800/80 border border-slate-700/80 hover:border-cyan-500/50 transition">
-                <div class="flex items-center justify-between mb-3">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <div class="w-8 h-8 rounded-lg bg-cyan-500/10 text-cyan-400 flex items-center justify-center font-bold text-base">
+                <div class="flex items-center justify-between mb-3 gap-2">
+                    <div class="flex flex-wrap items-center gap-2 min-w-0">
+                        <div class="w-8 h-8 rounded-lg bg-cyan-500/10 text-cyan-400 flex items-center justify-center font-bold text-base shrink-0">
                             🚢
                         </div>
-                        <div>
-                            <h4 class="font-extrabold text-sm text-white tracking-tight">{{ $vessel->name }}</h4>
-                            <p class="text-[10px] text-slate-400 font-mono">IMO: {{ $vessel->imo_number }} • {{ $vessel->carrier->code ?? 'CARRIER' }}</p>
+                        <div class="min-w-0">
+                            <h4 class="font-extrabold text-sm text-white tracking-tight truncate">{{ $vessel->name }}</h4>
+                            <p class="text-[10px] text-slate-400 font-mono truncate">IMO: {{ $vessel->imo_number }} • MMSI: {{ $vessel->mmsi ?? '-' }}</p>
                         </div>
                     </div>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold font-mono {{ $vessel->status === 'UNDERWAY' ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40' : 'bg-slate-700 text-slate-300' }}">
-                        {{ $vessel->status }}
-                    </span>
+                    <div class="flex flex-col items-end gap-1 shrink-0">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold font-mono {{ $vessel->status === 'UNDERWAY' ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40' : 'bg-slate-700 text-slate-300' }}">
+                            {{ $vessel->status }}
+                        </span>
+                        <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold border {{ $vBadgeClass }}">
+                            {{ $vLabel }}
+                        </span>
+                    </div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-2 text-xs mb-3 bg-slate-900/60 p-2.5 rounded-xl border border-slate-700/50">
@@ -326,23 +344,29 @@
                         <span class="font-bold text-white font-mono">{{ $vessel->last_speed_knots ?? 0 }} kn</span>
                     </div>
                     <div>
-                        <span class="text-slate-400 text-[10px] block">Arah Haluan:</span>
-                        <span class="font-bold text-white font-mono">{{ $vessel->last_heading_degrees ?? 0 }}°</span>
+                        <span class="text-slate-400 text-[10px] block">Haluan / Course:</span>
+                        <span class="font-bold text-white font-mono">{{ $vessel->last_heading_degrees ?? 0 }}°{{ $vessel->last_course_degrees !== null ? ' / ' . $vessel->last_course_degrees . '°' : '' }}</span>
                     </div>
-                    <div class="col-span-2 pt-1 border-t border-slate-800">
-                        <span class="text-slate-400 text-[10px] block">Koordinat AIS Terkini:</span>
-                        <span class="font-mono text-cyan-300 text-[11px]">
-                            {{ number_format($vessel->last_latitude ?? 0, 4) }}°, {{ number_format($vessel->last_longitude ?? 0, 4) }}°
-                        </span>
+                    <div class="col-span-2 pt-1 border-t border-slate-800 flex items-center justify-between gap-2">
+                        <div>
+                            <span class="text-slate-400 text-[10px] block">Koordinat AIS Terkini:</span>
+                            <span class="font-mono text-cyan-300 text-[11px]">
+                                {{ number_format($vessel->last_latitude ?? 0, 4) }}°, {{ number_format($vessel->last_longitude ?? 0, 4) }}°
+                            </span>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-slate-400 text-[10px] block">Sumber:</span>
+                            <span class="font-mono text-[10px] text-slate-300">{{ $vessel->last_data_source ?? 'AIS_SIMULATOR' }}</span>
+                        </div>
                     </div>
                 </div>
 
                 <div class="flex items-center justify-between text-[11px] text-slate-400 pt-2 border-t border-slate-700/60">
                     <span class="flex items-center gap-1">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                        {{ $vessel->last_position_at ? $vessel->last_position_at->diffForHumans() : 'Baru saja' }}
+                        <span class="w-1.5 h-1.5 rounded-full {{ $vDataType === 'LIVE_AIS' ? 'bg-emerald-400' : ($vDataType === 'DELAYED_AIS' ? 'bg-amber-400' : 'bg-indigo-400') }}"></span>
+                        {{ ($vessel->last_ais_timestamp ?? $vessel->last_position_at) ? ($vessel->last_ais_timestamp ?? $vessel->last_position_at)->copy()->utc()->format('d M H:i') . ' UTC' : 'Belum ada timestamp' }}
                     </span>
-                    <a href="{{ route('tracking.map') }}" class="text-cyan-400 hover:text-cyan-300 font-bold transition">
+                    <a href="{{ route('tracking.map') }}?vessel_id={{ $vessel->id }}" class="text-cyan-400 hover:text-cyan-300 font-bold transition">
                         Buka di Peta &rarr;
                     </a>
                 </div>
@@ -352,6 +376,97 @@
                 Tidak ada data armada kapal maritim yang aktif.
             </div>
         @endforelse
+    </div>
+</div>
+
+<!-- Historical Port Calls (Arrivals & Departures) & Provider Status Panel -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Recent Arrivals -->
+    <div class="bg-[#15223c] p-5 rounded-2xl border border-slate-700/80 shadow-xl space-y-3">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+            <div>
+                <h3 class="text-sm font-extrabold text-white">Kedatangan Kapal (Port Calls)</h3>
+                <p class="text-[11px] text-slate-400">Tanjung Priok, Rotterdam &amp; pelabuhan lain</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-purple-950 text-purple-300 border border-purple-700 text-[9px] font-bold">HISTORICAL</span>
+        </div>
+        <div class="space-y-2 max-h-56 overflow-y-auto pr-1">
+            @forelse(($metrics['recent_arrivals'] ?? collect()) as $call)
+                <div class="p-2.5 rounded-xl bg-[#0d172c] border border-slate-800 text-xs flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="font-bold text-white truncate">{{ $call->vessel_name ?? $call->vessel?->name ?? 'Vessel' }}</div>
+                        <div class="text-[10px] text-slate-400 truncate">{{ $call->port_name }} ({{ $call->port_locode ?? '-' }})</div>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <div class="font-mono text-[10px] text-emerald-400 font-bold">{{ $call->arrival_time ? $call->arrival_time->copy()->utc()->format('d M H:i') . ' UTC' : '-' }}</div>
+                        <div class="text-[9px] text-purple-300">{{ $call->status }}</div>
+                    </div>
+                </div>
+            @empty
+                <p class="text-xs text-slate-500 text-center py-6">Belum ada data kedatangan port calls tersimpan.</p>
+            @endforelse
+        </div>
+    </div>
+
+    <!-- Recent Departures -->
+    <div class="bg-[#15223c] p-5 rounded-2xl border border-slate-700/80 shadow-xl space-y-3">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+            <div>
+                <h3 class="text-sm font-extrabold text-white">Keberangkatan Kapal (Port Calls)</h3>
+                <p class="text-[11px] text-slate-400">Riwayat departure &amp; pelabuhan berikutnya</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-purple-950 text-purple-300 border border-purple-700 text-[9px] font-bold">AIS TRAIL</span>
+        </div>
+        <div class="space-y-2 max-h-56 overflow-y-auto pr-1">
+            @forelse(($metrics['recent_departures'] ?? collect()) as $call)
+                <div class="p-2.5 rounded-xl bg-[#0d172c] border border-slate-800 text-xs flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="font-bold text-white truncate">{{ $call->vessel_name ?? $call->vessel?->name ?? 'Vessel' }}</div>
+                        <div class="text-[10px] text-slate-400 truncate">{{ $call->port_name }} &rarr; {{ $call->next_port_name ?? '-' }}</div>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <div class="font-mono text-[10px] text-cyan-400 font-bold">{{ $call->departure_time ? $call->departure_time->copy()->utc()->format('d M H:i') . ' UTC' : '-' }}</div>
+                        <div class="text-[9px] text-purple-300">{{ $call->status }}</div>
+                    </div>
+                </div>
+            @empty
+                <p class="text-xs text-slate-500 text-center py-6">Belum ada data keberangkatan port calls tersimpan.</p>
+            @endforelse
+        </div>
+    </div>
+
+    <!-- Data Sources & Free Tier Limitations -->
+    <div class="bg-[#15223c] p-5 rounded-2xl border border-slate-700/80 shadow-xl space-y-3">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+            <div>
+                <h3 class="text-sm font-extrabold text-white">Status Sumber Data &amp; Kuota Free Tier</h3>
+                <p class="text-[11px] text-slate-400">Transparansi paket gratis &amp; keterbatasan API</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-cyan-950 text-cyan-300 border border-cyan-800 text-[9px] font-bold">FREE TIER</span>
+        </div>
+        <div class="space-y-2 text-xs">
+            @forelse(($metrics['data_sources'] ?? collect()) as $ds)
+                <div class="p-2.5 rounded-xl bg-[#0d172c] border border-slate-800 space-y-1">
+                    <div class="flex items-center justify-between">
+                        <span class="font-bold text-white">{{ $ds->name }}</span>
+                        <span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold {{ $ds->status === 'CONNECTED' ? 'bg-emerald-950 text-emerald-300 border border-emerald-700' : 'bg-slate-800 text-slate-300 border border-slate-700' }}">{{ $ds->status }}</span>
+                    </div>
+                    <div class="text-[10px] text-slate-400">{{ $ds->rate_limit_description }}</div>
+                    @if($ds->monthly_credit_limit)
+                        <div class="text-[10px] text-amber-300 font-mono">
+                            Kredit terpakai: {{ $ds->credits_used_this_month }} / {{ $ds->monthly_credit_limit }} (Sisa: {{ $ds->credits_remaining }})
+                        </div>
+                    @endif
+                </div>
+            @empty
+                <div class="p-2.5 rounded-xl bg-[#0d172c] border border-slate-800 text-[11px] text-slate-300 space-y-1">
+                    <div class="font-bold text-cyan-300">Open Waters AIS &amp; AIS Trail Siap Dikonfigurasi</div>
+                    <p class="text-[10px] text-slate-400 leading-relaxed">
+                        {{ $metrics['ais_trail_limitations']['notes'] ?? 'AIS Trail Free Tier: 500 kredit/bulan, riwayat 7 hari, 1 req/detik.' }}
+                    </p>
+                </div>
+            @endforelse
+        </div>
     </div>
 </div>
 
