@@ -66,6 +66,7 @@ class TrackingWebController extends Controller
             'currentLocation:id,name,city,country,latitude,longitude',
             'vessel:id,name,imo_number,mmsi,status,flag_country,last_latitude,last_longitude,last_speed_knots,last_heading_degrees,last_course_degrees,last_position_at,last_data_source,last_data_type,last_validity_status,last_ais_timestamp,last_received_at',
             'trackingEvents' => fn ($q) => $q->orderBy('event_time', 'asc'),
+            'trackingEvents.location:id,name',
             'items',
             'exceptions',
         ])->orderByDesc('created_at');
@@ -431,6 +432,7 @@ class TrackingWebController extends Controller
             'destination',
             'vessel',
             'trackingEvents' => fn ($q) => $q->orderBy('event_time', 'asc'),
+            'trackingEvents.location:id,name',
             'items',
             'exceptions',
         ])->where('shipment_number', $code)->firstOrFail();
