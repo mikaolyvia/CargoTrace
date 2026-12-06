@@ -4,6 +4,7 @@ use App\Http\Controllers\Web\AuditLogWebController;
 use App\Http\Controllers\Web\AuthWebController;
 use App\Http\Controllers\Web\DashboardWebController;
 use App\Http\Controllers\Web\NotificationWebController;
+use App\Http\Controllers\Web\SettingsWebController;
 use App\Http\Controllers\Web\ShipmentWebController;
 use App\Http\Controllers\Web\TrackingWebController;
 use Illuminate\Support\Facades\Route;
@@ -51,3 +52,18 @@ Route::post('/tracking-map/sync-port-calls', [TrackingWebController::class, 'syn
 
 Route::get('/tracking', [TrackingWebController::class, 'index'])->name('tracking.index');
 Route::get('/track', [TrackingWebController::class, 'index'])->name('tracking.track');
+
+// User Account, Security, Preferences & Admin System Settings
+Route::middleware('auth')->prefix('settings')->name('settings.')->group(function () {
+    Route::get('/', [SettingsWebController::class, 'index'])->name('index');
+    Route::patch('/profile', [SettingsWebController::class, 'updateProfile'])->name('profile.update');
+    Route::put('/password', [SettingsWebController::class, 'updatePassword'])->name('password.update');
+    Route::put('/preferences', [SettingsWebController::class, 'updatePreferences'])->name('preferences.update');
+    Route::post('/tokens', [SettingsWebController::class, 'storeToken'])->name('tokens.store');
+    Route::delete('/tokens/{tokenId}', [SettingsWebController::class, 'destroyToken'])->name('tokens.destroy');
+    Route::post('/tokens/revoke-all', [SettingsWebController::class, 'revokeAllTokens'])->name('tokens.revoke_all');
+    Route::put('/system', [SettingsWebController::class, 'updateSystemSettings'])->name('system.update');
+    Route::post('/users', [SettingsWebController::class, 'storeUser'])->name('users.store');
+    Route::patch('/users/{targetUser}', [SettingsWebController::class, 'updateUser'])->name('users.update');
+    Route::delete('/users/{targetUser}', [SettingsWebController::class, 'destroyUser'])->name('users.destroy');
+});

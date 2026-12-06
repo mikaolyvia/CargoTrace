@@ -96,6 +96,9 @@
                                 'STATUS_TRANSITION' => 'bg-blue-950/80 text-blue-300 border-blue-800/80',
                                 'SHIPMENT_CREATED' => 'bg-indigo-950/80 text-indigo-300 border-indigo-800/80',
                                 'USER_AUTHENTICATED', 'USER_LOGIN' => 'bg-cyan-950/80 text-cyan-300 border-cyan-800/80',
+                                'PASSWORD_CHANGED', 'API_TOKEN_CREATED', 'API_TOKEN_REVOKED', 'API_TOKENS_REVOKED_ALL' => 'bg-rose-950/80 text-rose-300 border-rose-800/80',
+                                'PROFILE_UPDATED', 'USER_PREFERENCES_UPDATED' => 'bg-teal-950/80 text-teal-300 border-teal-800/80',
+                                'SYSTEM_SETTINGS_UPDATED', 'USER_CREATED', 'USER_UPDATED', 'USER_DELETED' => 'bg-purple-950/80 text-purple-300 border-purple-800/80',
                                 'AIS_TELEMETRY_SYNC' => 'bg-sky-950/80 text-sky-300 border-sky-800/80',
                                 default => 'bg-slate-800/80 text-slate-300 border-slate-700/80',
                             };

@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\ExceptionController;
 use App\Http\Controllers\Api\LocationController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\PortCallController;
+use App\Http\Controllers\Api\SettingsController;
 use App\Http\Controllers\Api\ShipmentController;
 use App\Http\Controllers\Api\TrackingController;
 use App\Http\Controllers\Api\UserController;
@@ -119,4 +120,18 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/audit-logs', [AuditLogController::class, 'index'])
         ->middleware('role:ADMIN,OPERATOR')
         ->name('api.audit_logs.index');
+
+    // Account, Security, Preferences & Admin System Settings
+    Route::prefix('settings')->name('api.settings.')->group(function () {
+        Route::get('/', [SettingsController::class, 'index'])->name('index');
+        Route::patch('/profile', [SettingsController::class, 'updateProfile'])->name('profile.update');
+        Route::put('/password', [SettingsController::class, 'updatePassword'])->name('password.update');
+        Route::put('/preferences', [SettingsController::class, 'updatePreferences'])->name('preferences.update');
+        Route::get('/system', [SettingsController::class, 'system'])
+            ->middleware('role:ADMIN')
+            ->name('system.index');
+        Route::put('/system', [SettingsController::class, 'updateSystem'])
+            ->middleware('role:ADMIN')
+            ->name('system.update');
+    });
 });
